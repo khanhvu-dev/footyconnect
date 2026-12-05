@@ -1,0 +1,92 @@
+using FootyConnect.Application;
+using FootyConnect.Application.Common.Results;
+using FootyConnect.Infrastructure;
+using FootyConnect.Infrastructure.ConfigurationOptions;
+using FootyConnect.Persistence;
+using FootyConnect.WebAPI;
+using FootyConnect.WebAPI.Data;
+using FootyConnect.WebAPI.OptionsSetup;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+var services = builder.Services;
+var configuration = builder.Configuration;
+
+var appSettings = configuration.Get<AppSettings>()!;
+
+services.Configure<AppSettings>(configuration);
+
+services.Configure<AdminOptions>(configuration.GetSection(AdminOptions.SectionName));
+
+var corsOptions = configuration.GetSection(CorsOptions.SectionName).Get<CorsOptions>() ?? new CorsOptions();
+
+services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.WithOrigins(corsOptions.AllowedOrigins)
+            .AllowAnyMethod()
+            .AllowAnyHeader();
+    });
+});
+
+services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.Converters.Add(new ResultConverterFactory());
+});
+
+services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+});
+
+services.AddPersistence(appSettings.ConnectionStrings.FootyConnectDb);
+
+services.AddInfrastructure();
+
+services.AddHandlers();
+
+services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer();
+
+services.ConfigureOptions<JwtBearerOptionsSetup>();
+
+services.AddScoped<DbSeeder>();
+
+var app = builder.Build();
+
+// Apply pending migrations and seed the initial admin user.
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<FootyConnectDbContext>();
+    await dbContext.Database.MigrateAsync();
+
+    var dbSeeder = scope.ServiceProvider.GetRequiredService<DbSeeder>();
+    await dbSeeder.SeedAdminUserAsync();
+}
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
+
+app.UseCors();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
+
+app.UseAuthentication();
+
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();

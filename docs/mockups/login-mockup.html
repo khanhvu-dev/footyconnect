@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FootyConnect — Sign in</title>
+<style>
+:root{
+  --bg:#f4f7f4;--surface:#fff;--ink:#17251d;--muted:#718078;--line:#e7ede8;
+  --green:#16834a;--green-dark:#116d3d;--green-soft:#e8f5ec;--lime:#c8f36a;--nav:#10251a;
+  --shadow:0 24px 70px rgba(21,48,31,.13),0 2px 8px rgba(21,48,31,.04);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;color:var(--ink);
+  font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(120% 80% at 50% -10%,rgba(22,131,74,.13),transparent 60%),
+    linear-gradient(to bottom,rgba(232,245,236,.65),rgba(244,247,244,0) 45%),
+    repeating-linear-gradient(90deg,transparent 0 78px,rgba(255,255,255,.62) 78px 80px),
+    repeating-linear-gradient(0deg,transparent 0 66px,rgba(255,255,255,.5) 66px 68px),
+    var(--bg);
+  min-height:100svh;
+}
+body::before{
+  content:"";position:fixed;width:min(78vw,760px);aspect-ratio:1;
+  left:50%;top:52%;transform:translate(-50%,-50%);
+  border:1px solid rgba(22,131,74,.09);border-radius:50%;
+  box-shadow:0 0 0 90px rgba(22,131,74,.025);pointer-events:none;
+}
+.auth{
+  position:relative;min-height:100svh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:28px;padding:48px 24px;
+}
+.brand{display:flex;align-items:center;gap:11px;font-size:22px;font-weight:800;letter-spacing:-.6px}
+.brand-mark{
+  width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+  background:var(--green);color:#fff;box-shadow:0 8px 18px rgba(22,131,74,.28);
+}
+.brand-mark svg{display:block}
+.card{
+  width:min(420px,100%);background:var(--surface);
+  border:1px solid var(--line);border-radius:18px;
+  padding:32px 32px 26px;box-shadow:var(--shadow);
+}
+h1{margin:0;font-size:26px;line-height:1.2;letter-spacing:-.7px;font-weight:800}
+.lede{margin:7px 0 24px;color:var(--muted);font-size:13.5px}
+form{display:grid;gap:15px}
+.field{display:grid;gap:6px}
+label{font-size:12px;font-weight:700;color:#33443a}
+input{
+  width:100%;height:43px;padding:0 12px;
+  border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);
+  outline:none;transition:border-color .15s,box-shadow .15s;
+}
+input::placeholder{color:#9aa79f}
+input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(22,131,74,.12)}
+.btn{
+  margin-top:4px;height:45px;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  border:0;border-radius:9px;background:var(--green);color:#fff;
+  font:inherit;font-weight:750;font-size:14px;cursor:pointer;
+  box-shadow:0 8px 18px rgba(22,131,74,.22);
+  transition:background .15s,transform .05s;
+}
+.btn:hover{background:var(--green-dark)}
+.btn:active{transform:translateY(1px)}
+.switch{margin:20px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+.switch a{color:var(--ink);font-weight:700;text-decoration:none}
+.switch a:hover{text-decoration:underline}
+.demo{
+  margin-top:22px;border:1px solid rgba(22,131,74,.18);
+  background:var(--green-soft);border-radius:9px;padding:11px 13px;
+  color:#1d5c37;font-size:11.5px;line-height:1.6;
+}
+.demo strong{font-weight:800}
+.foot{position:relative;color:#8a988f;font-size:11px;letter-spacing:.2px}
+@media (max-width:480px){
+  .card{padding:26px 22px 22px;border-radius:16px}
+  h1{font-size:23px}
+  .auth{padding:36px 18px;gap:24px}
+  .brand{font-size:20px}
+}
+@media (max-height:700px){
+  .auth{padding:24px;gap:16px}
+  .card{padding:26px 30px 22px}
+  .lede{margin:6px 0 18px}
+  .switch{margin-top:16px}
+  .demo{margin-top:16px;padding:9px 12px}
+}
+</style>
+</head>
+<body>
+<main class="auth">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22L5 20l1.5-4.5L9 12l2.5-3.5L15 11l1 5z"/>
+        <path d="M6 16l-3 2"/>
+        <path d="M18 8l4.5-2.5"/>
+        <path d="M14 6l1.5-4"/>
+        <circle cx="18" cy="2" r="1"/>
+      </svg>
+    </span>
+    FootyConnect
+  </div>
+
+  <section class="card" aria-labelledby="signin-title">
+    <h1 id="signin-title">Welcome back</h1>
+    <p class="lede">Sign in to organize your next match</p>
+
+    <form novalidate onsubmit="return false">
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required>
+      </div>
+
+      <button class="btn" type="submit">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+          <polyline points="10 17 15 12 10 7"/>
+          <line x1="15" y1="12" x2="3" y2="12"/>
+        </svg>
+        Sign in
+      </button>
+    </form>
+
+    <p class="switch">Don't have an account? <a href="#" onclick="return false">Create one</a></p>
+
+    <div class="demo"><strong>Demo:</strong> sign in using the seeded admin credentials configured for the backend.</div>
+  </section>
+
+  <p class="foot">FootyConnect · Find your next match</p>
+</main>
+</body>
+</html>
