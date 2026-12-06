@@ -12,4 +12,9 @@ public class UserRepository(FootyConnectDbContext dbContext, IDateTimeProvider d
     {
         return await DbSet.SingleOrDefaultAsync(u => u.Email == email, cancellationToken);
     }
+
+    public async Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    {
+        return await DbSet.SingleOrDefaultAsync(u => u.Id == id, cancellationToken);
+    }
 }

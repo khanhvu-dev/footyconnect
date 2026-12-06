@@ -1,16 +1,18 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+﻿import { createBrowserRouter, Navigate } from 'react-router-dom';
 import Dashboard from '@/features/dashboard/pages/Dashboard';
 import RequireAuth from '@/features/auth/routes/RequireAuth';
+import Login from '@/features/auth/pages/Login';
+import Register from '@/features/auth/pages/Register';
 import Placeholder from '@/shared/pages/Placeholder';
 
 export const router = createBrowserRouter([
   {
     path: '/login',
-    element: <Placeholder title="Login" />,
+    element: <Login />,
   },
   {
     path: '/register',
-    element: <Placeholder title="Register" />,
+    element: <Register />,
   },
   {
     element: <RequireAuth />,

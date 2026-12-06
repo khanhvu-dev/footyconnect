@@ -1,5 +1,5 @@
-import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
-import { getStoredAccessToken } from '@/features/auth/lib/auth';
+﻿import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import { clearAuthState, getStoredAccessToken } from '@/features/auth/lib/auth';
 import type { ApiResultResponse } from '@/shared/types/api';
 import { ApiError } from './errors';
 
@@ -25,6 +25,16 @@ apiClient.interceptors.response.use(
   (error: AxiosError<ApiResultResponse<unknown>>) => {
     const status = error.response?.status;
     const serverMessage = error.response?.data?.error?.message;
+    const hadAuth = Boolean(error.config?.headers?.Authorization);
+    const url = error.config?.url ?? '';
+    const isAuthRequest = url.includes('/users/login') || url.includes('/users/register');
+
+    if (status === 401 && hadAuth && !isAuthRequest) {
+      clearAuthState();
+      if (!window.location.pathname.startsWith('/login')) {
+        window.location.assign('/login');
+      }
+    }
 
     const message =
       serverMessage ??

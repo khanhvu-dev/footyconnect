@@ -1,4 +1,4 @@
-import type { UserDto } from '@/features/auth/types';
+﻿import type { UserDto } from '@/features/auth/types';
 
 const AUTH_STORAGE_KEY = 'footyconnect.auth';
 
@@ -30,4 +30,14 @@ export const clearAuthState = (): void => {
 
 export const getStoredAccessToken = (): string | null => {
   return loadAuthState()?.accessToken ?? null;
+};
+
+export const getStoredUser = (): UserDto | null => {
+  return loadAuthState()?.user ?? null;
+};
+
+export const saveStoredUser = (user: UserDto): void => {
+  const state = loadAuthState();
+  if (!state) return;
+  saveAuthState({ ...state, user });
 };
