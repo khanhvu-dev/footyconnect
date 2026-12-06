@@ -1,4 +1,4 @@
-export type UserDto = {
+﻿export type UserDto = {
   id: string;
   email: string;
   userRole: UserRole;
@@ -8,6 +8,11 @@ export type UserDto = {
 };
 
 export type LoginRequest = {
+  email: string;
+  password: string;
+};
+
+export type RegisterRequest = {
   email: string;
   password: string;
 };

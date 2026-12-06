@@ -1,7 +1,8 @@
-import {
+﻿import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -10,8 +11,11 @@ import {
   clearAuthState,
   loadAuthState,
   saveAuthState,
+  saveStoredUser,
   type AuthState,
 } from '@/features/auth/lib/auth';
+import { getCurrentUser } from '@/features/auth/services/user';
+import { ApiError } from '@/shared/api/errors';
 import type { UserDto, UserLoginDto } from '@/features/auth/types';
 
 type AuthContextValue = {
@@ -40,6 +44,35 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = useCallback(() => {
     clearAuthState();
     setState(null);
+  }, []);
+
+  useEffect(() => {
+    const token = state?.accessToken;
+    if (!token) return;
+
+    let active = true;
+
+    void getCurrentUser()
+      .then((user) => {
+        if (!active) return;
+        saveStoredUser(user);
+        setState((prev) => (prev ? { ...prev, user } : prev));
+      })
+      .catch((err) => {
+        if (!active) return;
+        const status = err instanceof ApiError ? err.status : undefined;
+        if (status === 401 || status === 404) {
+          clearAuthState();
+          setState(null);
+        }
+        // Transient/network errors: keep the stored session.
+      });
+
+    return () => {
+      active = false;
+    };
+    // Intentionally run once on mount to restore/validate the stored session.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const value = useMemo<AuthContextValue>(
