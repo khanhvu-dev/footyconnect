@@ -21,7 +21,8 @@ public class FootyConnectDbContext(DbContextOptions<FootyConnectDbContext> optio
     public DbSet<User> Users { get; set; }
     public DbSet<Team> Teams { get; set; }
     public DbSet<TeamMember> TeamMembers { get; set; }
-    public DbSet<TimeSlot> TimeSlots { get; set; }
+    public DbSet<PlayerPosition> PlayerPositions { get; set; }
     public DbSet<MatchRequest> MatchRequests { get; set; }
+    public DbSet<Match> Matches { get; set; }
     public DbSet<FootballPitch> FootballPitches { get; set; }
 }

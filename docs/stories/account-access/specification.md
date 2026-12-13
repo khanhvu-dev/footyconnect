@@ -1,4 +1,4 @@
-# Accounts — Specification
+# Account access — Specification
 
 ## Purpose
 A person who wants to use FootyConnect can create an account and sign in, so they can reach the parts of the app that require a signed-in person.

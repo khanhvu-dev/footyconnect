@@ -3,5 +3,5 @@
 public enum MemberRole
 {
     Player,
-    Captain
+    Coach
 }

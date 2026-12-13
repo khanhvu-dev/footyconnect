@@ -2,9 +2,8 @@
 
 public enum MatchStatus
 {
-    Pending,
-    Accepted,
-    Rejected,
+    Scheduled,
+    Confirmed,
     Cancelled,
-    Finished,
+    Completed
 }

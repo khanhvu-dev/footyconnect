@@ -43,6 +43,79 @@ namespace FootyConnect.Persistence.Migrations
                     b.ToTable("FootballPitches");
                 });
 
+            modelBuilder.Entity("FootyConnect.Domain.Entities.Match", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("CancelledAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("CancelledByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ConfirmedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EndUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MatchFormat")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid>("MatchRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime>("StartUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid>("TeamAId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TeamBId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchRequestId")
+                        .IsUnique();
+
+                    b.HasIndex("TeamAId", "StartUtc", "EndUtc");
+
+                    b.HasIndex("TeamBId", "StartUtc", "EndUtc");
+
+                    b.ToTable("Matches", t =>
+                        {
+                            t.HasCheckConstraint("CK_Matches_DifferentTeams", "[TeamAId] <> [TeamBId]");
+
+                            t.HasCheckConstraint("CK_Matches_ValidWindow", "[EndUtc] > [StartUtc]");
+                        });
+                });
+
             modelBuilder.Entity("FootyConnect.Domain.Entities.MatchRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -52,30 +125,201 @@ namespace FootyConnect.Persistence.Migrations
                     b.Property<DateTime>("CreatedDateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("FootballPitchId")
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MatchFormat")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("OpponentTeamId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ProposedEndUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ProposedStartUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("RequestedByUserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("RequestingTeamId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<DateTime?>("RespondedAtUtc")
+                        .HasColumnType("datetime2");
 
-                    b.Property<Guid>("TimeSlotId")
+                    b.Property<Guid?>("RespondedByUserId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<DateTime?>("UpdatedDateTime")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FootballPitchId");
+                    b.HasIndex("OpponentTeamId", "ProposedStartUtc", "ProposedEndUtc");
 
-                    b.HasIndex("RequestingTeamId");
+                    b.HasIndex("RequestingTeamId", "OpponentTeamId", "ProposedStartUtc")
+                        .IsUnique()
+                        .HasFilter("[Status] = 'Pending'");
 
-                    b.HasIndex("TimeSlotId");
+                    b.HasIndex("RequestingTeamId", "ProposedStartUtc", "ProposedEndUtc");
 
-                    b.ToTable("MatchRequests");
+                    b.ToTable("MatchRequests", t =>
+                        {
+                            t.HasCheckConstraint("CK_MatchRequests_DifferentTeams", "[RequestingTeamId] <> [OpponentTeamId]");
+
+                            t.HasCheckConstraint("CK_MatchRequests_ValidWindow", "[ProposedEndUtc] > [ProposedStartUtc]");
+                        });
+                });
+
+            modelBuilder.Entity("FootyConnect.Domain.Entities.PlayerPosition", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime>("CreatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("PositionGroup")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedDateTime")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("PlayerPositions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "GK",
+                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Goalkeeper",
+                            PositionGroup = "Goalkeeper",
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "CB",
+                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Centre Back",
+                            PositionGroup = "Defender",
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "LB",
+                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Left Back",
+                            PositionGroup = "Defender",
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "RB",
+                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Right Back",
+                            PositionGroup = "Defender",
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "CDM",
+                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Defensive Midfielder",
+                            PositionGroup = "Midfielder",
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "CM",
+                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Central Midfielder",
+                            PositionGroup = "Midfielder",
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Code = "CAM",
+                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Attacking Midfielder",
+                            PositionGroup = "Midfielder",
+                            SortOrder = 7
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Code = "LW",
+                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Left Wing",
+                            PositionGroup = "Forward",
+                            SortOrder = 8
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Code = "RW",
+                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Right Wing",
+                            PositionGroup = "Forward",
+                            SortOrder = 9
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Code = "ST",
+                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Striker",
+                            PositionGroup = "Forward",
+                            SortOrder = 10
+                        });
                 });
 
             modelBuilder.Entity("FootyConnect.Domain.Entities.Team", b =>
@@ -84,45 +328,44 @@ namespace FootyConnect.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("CaptainId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<DateTime>("CreatedDateTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid>("ManagerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("MatchFormat")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SkillLevel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<DateTime?>("UpdatedDateTime")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CaptainId");
+                    b.HasIndex("ManagerId");
 
                     b.ToTable("Teams");
                 });
 
             modelBuilder.Entity("FootyConnect.Domain.Entities.TeamMember", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("TeamId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("MemberRole")
-                        .HasColumnType("int");
-
-                    b.HasKey("UserId", "TeamId");
-
-                    b.HasIndex("TeamId");
-
-                    b.ToTable("TeamMembers");
-                });
-
-            modelBuilder.Entity("FootyConnect.Domain.Entities.TimeSlot", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -131,11 +374,19 @@ namespace FootyConnect.Persistence.Migrations
                     b.Property<DateTime>("CreatedDateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("EndTime")
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("JoinedAtUtc")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("StartTime")
+                    b.Property<DateTime?>("LeftAtUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("MemberRole")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<Guid>("TeamId")
                         .HasColumnType("uniqueidentifier");
@@ -143,11 +394,17 @@ namespace FootyConnect.Persistence.Migrations
                     b.Property<DateTime?>("UpdatedDateTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("TeamId");
+                    b.HasIndex("UserId");
 
-                    b.ToTable("TimeSlots");
+                    b.HasIndex("TeamId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("TeamMembers");
                 });
 
             modelBuilder.Entity("FootyConnect.Domain.Entities.User", b =>
@@ -187,42 +444,61 @@ namespace FootyConnect.Persistence.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("FootyConnect.Domain.Entities.Match", b =>
+                {
+                    b.HasOne("FootyConnect.Domain.Entities.MatchRequest", "MatchRequest")
+                        .WithOne("Match")
+                        .HasForeignKey("FootyConnect.Domain.Entities.Match", "MatchRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FootyConnect.Domain.Entities.Team", "TeamA")
+                        .WithMany("MatchesAsTeamA")
+                        .HasForeignKey("TeamAId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FootyConnect.Domain.Entities.Team", "TeamB")
+                        .WithMany("MatchesAsTeamB")
+                        .HasForeignKey("TeamBId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MatchRequest");
+
+                    b.Navigation("TeamA");
+
+                    b.Navigation("TeamB");
+                });
+
             modelBuilder.Entity("FootyConnect.Domain.Entities.MatchRequest", b =>
                 {
-                    b.HasOne("FootyConnect.Domain.Entities.FootballPitch", "FootballPitch")
-                        .WithMany("MatchRequests")
-                        .HasForeignKey("FootballPitchId")
+                    b.HasOne("FootyConnect.Domain.Entities.Team", "OpponentTeam")
+                        .WithMany("IncomingMatchRequests")
+                        .HasForeignKey("OpponentTeamId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("FootyConnect.Domain.Entities.Team", "RequestingTeam")
-                        .WithMany("MatchRequests")
+                        .WithMany("OutgoingMatchRequests")
                         .HasForeignKey("RequestingTeamId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("FootyConnect.Domain.Entities.TimeSlot", "TimeSlot")
-                        .WithMany("MatchRequests")
-                        .HasForeignKey("TimeSlotId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("FootballPitch");
+                    b.Navigation("OpponentTeam");
 
                     b.Navigation("RequestingTeam");
-
-                    b.Navigation("TimeSlot");
                 });
 
             modelBuilder.Entity("FootyConnect.Domain.Entities.Team", b =>
                 {
-                    b.HasOne("FootyConnect.Domain.Entities.User", "Captain")
-                        .WithMany("CaptainTeams")
-                        .HasForeignKey("CaptainId")
+                    b.HasOne("FootyConnect.Domain.Entities.User", "Manager")
+                        .WithMany("ManagedTeams")
+                        .HasForeignKey("ManagerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Captain");
+                    b.Navigation("Manager");
                 });
 
             modelBuilder.Entity("FootyConnect.Domain.Entities.TeamMember", b =>
@@ -244,39 +520,27 @@ namespace FootyConnect.Persistence.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("FootyConnect.Domain.Entities.TimeSlot", b =>
+            modelBuilder.Entity("FootyConnect.Domain.Entities.MatchRequest", b =>
                 {
-                    b.HasOne("FootyConnect.Domain.Entities.Team", "Team")
-                        .WithMany("TimeSlots")
-                        .HasForeignKey("TeamId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Team");
-                });
-
-            modelBuilder.Entity("FootyConnect.Domain.Entities.FootballPitch", b =>
-                {
-                    b.Navigation("MatchRequests");
+                    b.Navigation("Match");
                 });
 
             modelBuilder.Entity("FootyConnect.Domain.Entities.Team", b =>
                 {
-                    b.Navigation("MatchRequests");
+                    b.Navigation("IncomingMatchRequests");
+
+                    b.Navigation("MatchesAsTeamA");
+
+                    b.Navigation("MatchesAsTeamB");
+
+                    b.Navigation("OutgoingMatchRequests");
 
                     b.Navigation("TeamMembers");
-
-                    b.Navigation("TimeSlots");
-                });
-
-            modelBuilder.Entity("FootyConnect.Domain.Entities.TimeSlot", b =>
-                {
-                    b.Navigation("MatchRequests");
                 });
 
             modelBuilder.Entity("FootyConnect.Domain.Entities.User", b =>
                 {
-                    b.Navigation("CaptainTeams");
+                    b.Navigation("ManagedTeams");
 
                     b.Navigation("TeamMembers");
                 });

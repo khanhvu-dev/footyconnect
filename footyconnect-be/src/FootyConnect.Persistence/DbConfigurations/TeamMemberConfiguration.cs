@@ -8,7 +8,17 @@ namespace FootyConnect.Persistence.DbConfigurations
     {
         public void Configure(EntityTypeBuilder<TeamMember> builder)
         {
-            builder.HasKey(tm => new { tm.UserId, tm.TeamId });
+            builder.HasKey(tm => tm.Id);
+
+            builder.Property(tm => tm.MemberRole)
+                .HasConversion<string>()
+                .HasMaxLength(20);
+
+            builder.Property(tm => tm.JoinedAtUtc)
+                .IsRequired();
+
+            builder.HasIndex(tm => new { tm.TeamId, tm.UserId })
+                .IsUnique();
 
             builder.HasOne(tm => tm.User)
                 .WithMany(u => u.TeamMembers)

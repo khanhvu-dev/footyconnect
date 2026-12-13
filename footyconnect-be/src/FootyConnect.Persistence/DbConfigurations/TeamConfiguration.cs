@@ -8,9 +8,24 @@ namespace FootyConnect.Persistence.DbConfigurations
     {
         public void Configure(EntityTypeBuilder<Team> builder)
         {
-            builder.HasOne(t => t.Captain)
-                .WithMany(u => u.CaptainTeams)
-                .HasForeignKey(t => t.CaptainId)
+            builder.Property(t => t.Name)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            builder.Property(t => t.MatchFormat)
+                .HasConversion<string>()
+                .HasMaxLength(20);
+
+            builder.Property(t => t.SkillLevel)
+                .HasConversion<string>()
+                .HasMaxLength(20);
+
+            builder.Property(t => t.RowVersion)
+                .IsRowVersion();
+
+            builder.HasOne(t => t.Manager)
+                .WithMany(u => u.ManagedTeams)
+                .HasForeignKey(t => t.ManagerId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

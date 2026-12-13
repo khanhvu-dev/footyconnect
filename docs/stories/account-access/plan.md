@@ -1,4 +1,4 @@
-# Accounts — Implementation plan
+# Account access — Implementation plan
 
 ## Source
 - [specification.md](specification.md)
