@@ -10,6 +10,6 @@ public class User : Entity<Guid>
     public string? Name { get; set; }
     public string? PreferredPosition { get; set; }
     public SkillLevel? SkillLevel { get; set; }
-    public ICollection<Team> CaptainTeams { get; set; } = [];
+    public ICollection<Team> ManagedTeams { get; set; } = [];
     public ICollection<TeamMember> TeamMembers { get; set; } = [];
 }

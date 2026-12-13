@@ -1,4 +1,4 @@
-﻿# Profile — Specification
+﻿# Player profile — Specification
 
 ## Purpose
 A signed-in person can view and update their player information and preferences, so other players and teams have the right details when organizing a match.
@@ -35,8 +35,8 @@ A signed-in person can view and update their player information and preferences,
 
 ## Out of scope
 - Creating an account, signing in, and signing out (Accounts).
-- Team membership, team management, and captain actions (Teams).
-- Publishing availability, finding opponents, and match requests (Discover / Schedule).
+- Team membership, team management, and manager actions (Teams).
+- Publishing availability, finding opponents, and match requests (Matchmaking / Schedule).
 - Football pitch selection and booking.
 - Notifications and activity.
 - Admin management.
