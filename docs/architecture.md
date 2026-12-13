@@ -1,158 +1,311 @@
-# FootyConnect — Architecture
+# Architecture
 
-Structure of the app described in [project-brief.md](project-brief.md) and [footyconnect_mockup.html](footyconnect_mockup.html).
+## Purpose
 
-**Core flow:** Publish availability → Find opponent → Request match → Choose pitch → Confirm match → Play
+This document describes the current structure of FootyConnect: system boundaries, backend/frontend composition, core domain model, and key runtime flows. It is a structural reference, not an API specification or screen-by-screen UI spec.
 
-Publishing creates a time slot. Challenging creates a match request from another team against that slot. The pitch is set when the match is confirmed.
+Product context: [project-brief.md](project-brief.md). UI reference: [footyconnect_mockup.html](footyconnect_mockup.html).
 
-## 1. System
+## System Context
 
-Monorepo, two deployable apps, one SQL Server database.
+FootyConnect is a web application for organizing amateur football matches. It consists of a React SPA, an ASP.NET Core Web API, and a SQL Server database.
 
-```
-Browser (React)
-    │  HTTPS, JSON, Bearer JWT
-    ▼
-FootyConnect.WebAPI          controllers, auth, OpenAPI
-    │
-    ▼
-FootyConnect.Application     commands, queries, validation, DTOs
-    │
-    ▼
-FootyConnect.Domain          entities, enums, repository interfaces
-    ▲
-FootyConnect.Persistence     EF Core, SQL Server, repositories
-FootyConnect.Infrastructure  JWT, password hashing, clock, options
+```text
++----------------------+      HTTPS / JSON / JWT      +-------------------------+
+| footyconnect-fe      | ---------------------------> | footyconnect-be         |
+| React SPA (Vite)     |                              | FootyConnect.WebAPI     |
++----------------------+                              +------------+------------+
+                                                                   |
+                                                                   | EF Core
+                                                                   v
+                                                      +-------------------------+
+                                                      | SQL Server              |
+                                                      | FootyConnectDb          |
+                                                      +-------------------------+
 ```
 
-`FootyConnect.CrossCuttingConcerns` holds shared abstractions used by more than one layer, including the clock.
+Core domain flow:
 
-## 2. Backend
-
-Clean Architecture. Dependencies point inward: WebAPI → Application → Domain. Persistence and Infrastructure implement Domain interfaces and are composed in `Program.cs`.
-
-```
-FootyConnect.Domain               entities, enums, repository interfaces
-FootyConnect.CrossCuttingConcerns shared abstractions
-FootyConnect.Application          CQRS commands/queries, handlers, DTOs, validation
-FootyConnect.Infrastructure       JWT, password hashing, options, clock
-FootyConnect.Persistence          EF Core, configurations, migrations, repositories
-FootyConnect.WebAPI               controllers, middleware, seeding, Program.cs
+```text
+Publish availability -> Find opponent -> Request match -> Choose pitch -> Confirm match -> Play
 ```
 
-Request path:
+## Repository Structure
 
-1. A controller maps the HTTP body to a command or query.
-2. `Dispatcher` runs FluentValidation, then the matching handler.
-3. Handlers return `Result` / `Result<T>`. Controllers map failures to HTTP status codes.
-4. Handlers use repositories and `IUnitOfWork`.
+```text
+footyconnect/
+├── docs/                  Product and engineering documentation
+├── footyconnect-be/       .NET backend
+│   ├── FootyConnect.slnx
+│   └── src/
+│       ├── FootyConnect.Domain/
+│       ├── FootyConnect.Application/
+│       ├── FootyConnect.CrossCuttingConcerns/
+│       ├── FootyConnect.Infrastructure/
+│       ├── FootyConnect.Persistence/
+│       └── FootyConnect.WebAPI/
+└── footyconnect-fe/       React frontend
+    └── src/
+        ├── app/
+        ├── features/
+        ├── shared/
+        ├── hooks/
+        └── assets/
+```
 
-Startup applies EF migrations and seeds the admin user. Passwords are PBKDF2 hashes. Authentication is JWT bearer, and `UseAuthentication` runs before `UseAuthorization`.
+## Backend Architecture
 
-Authorization:
+### Architectural Style
 
-- Authenticated user: own profile, own teams, publishing slots, challenging, browsing pitches and open slots.
-- Captain of a team: update that team, manage its members, accept or reject challenges on its slots, confirm the pitch.
-- Admin: manage users, teams, pitches, and reports. Pitch creation is admin-only. Pitch listing is public.
+The backend uses a Clean Architecture / layered structure. Source dependencies point inward.
 
-## 3. Domain
+```text
+Presentations
+  FootyConnect.WebAPI
+        |
+        v
+Core
+  FootyConnect.Application  ->  FootyConnect.Domain
+        ^                         ^
+        |                         |
+Infrastructure
+  FootyConnect.Infrastructure
+  FootyConnect.Persistence
 
-`Entity<T>` supplies the id and created timestamp. `TeamMember` is the join entity and is not an `Entity`.
+Cross-cutting
+  FootyConnect.CrossCuttingConcerns (shared abstractions)
+```
 
-| Entity | Fields | Relations |
+### Projects
+
+| Project | Responsibility |
+|---|---|
+| `FootyConnect.Domain` | Core business model: entities, enums, repository interfaces. |
+| `FootyConnect.Application` | Use cases and application pipeline: commands/queries, handlers, DTOs, validation, dispatcher, `Result` types. |
+| `FootyConnect.CrossCuttingConcerns` | Shared abstractions used across layers (e.g. `IDateTimeProvider`). |
+| `FootyConnect.Infrastructure` | Technical services: JWT, password hashing, options, date/time provider. |
+| `FootyConnect.Persistence` | EF Core `DbContext`, entity configurations, migrations, repository implementations. |
+| `FootyConnect.WebAPI` | HTTP entry point: controllers, auth configuration, OpenAPI/Scalar, seeding, composition root. |
+
+### Request Flow
+
+```text
+HTTP Request
+  -> Controller
+  -> Dispatcher
+  -> ValidationBehavior (FluentValidation)
+  -> Command/Query Handler
+  -> Repository / IUnitOfWork
+  -> Result / Result<T>
+  -> Controller -> HTTP Response
+```
+
+Notes:
+- Controllers map transport models to commands/queries and map `Result` failures to HTTP responses.
+- Handlers contain use-case orchestration and depend on domain/application abstractions.
+- Persistence and infrastructure implement abstractions; they do not own domain rules.
+
+### Composition and Runtime
+
+`FootyConnect.WebAPI/Program.cs` is the composition root.
+
+- Registers controllers, CORS, JSON result converters, and OpenAPI.
+- Registers persistence (`AddPersistence`), infrastructure (`AddInfrastructure`), and application handlers (`AddHandlers`).
+- Configures JWT bearer authentication.
+- Applies EF Core migrations on startup.
+- Seeds the initial admin user on startup.
+- Exposes OpenAPI/Scalar in development.
+- Enforces middleware order: CORS -> authentication -> authorization.
+
+## Domain Model
+
+### Entities
+
+`Entity<TKey>` provides `Id`, `CreatedDateTime`, and `UpdatedDateTime`. `TeamMember` is a join entity with a composite key.
+
+| Entity | Key fields (planned/current) | Relationships |
 |---|---|---|
-| User | Email, PasswordHash, UserRole, Name, PreferredPosition, SkillLevel, Location, Phone | Captains teams; memberships |
-| Team | CaptainId, Name, Area, MatchFormat, SkillLevel, Rating | Members, time slots, outgoing match requests |
-| TeamMember | UserId + TeamId (composite key), MemberRole | User, Team |
-| TimeSlot | TeamId, StartTime, EndTime, MatchFormat, Area, Note | Team, match requests |
-| MatchRequest | TimeSlotId, RequestingTeamId, FootballPitchId (optional), Status, Note | Slot, requesting team, pitch |
-| FootballPitch | Name, Area, MatchFormats, PricePerHour (VND) | Match requests |
+| `User` | Email, PasswordHash, UserRole, Name, PreferredPosition | Captains teams; team memberships; receives notifications; invitations |
+| `Team` | CaptainId, Name, MatchFormat, SkillLevel | Captain, members, invitations, formation slots, time slots, outgoing match requests |
+| `TeamMember` | UserId, TeamId, MemberRole | Links `User` and `Team` (accepted membership) |
+| `TeamInvitation` | TeamId, InvitedUserId, InvitedByUserId, Status, RespondedDateTime? | Belongs to team; invited user; invited by captain |
+| `TeamFormationSlot` | TeamId, SlotKey, PlayerId?, X, Y, IsGoalkeeper | Belongs to team; optionally assigned to an accepted team member's user |
+| `Notification` | UserId, Type, Title, Message, IsRead, RelatedEntityType?, RelatedEntityId? | Belongs to recipient user; may reference invitation/team |
+| `TimeSlot` | TeamId, StartTime, EndTime | Belongs to team; has match requests |
+| `MatchRequest` | TimeSlotId, RequestingTeamId, FootballPitchId, Status | Belongs to slot, requesting team, and pitch |
+| `FootballPitch` | Name | Referenced by match requests |
 
-Enums: `UserRole` (NormalUser, Admin), `MemberRole` (Player, Captain), `SkillLevel` (Beginner, Intermediate, Advanced), `MatchFormat` (FiveASide, SevenASide, ElevenASide), `MatchStatus` (Pending, Accepted, Rejected, Cancelled, Finished).
+### Enums
 
-The publish dialog’s date and time window are `StartTime` and `EndTime`. Its team is `TeamId`. UI labels for format are 5-a-side, 7-a-side, and 11-a-side.
+- `UserRole`: `NormalUser`, `Admin`
+- `MemberRole`: `Player`, `Captain`
+- `SkillLevel`: `Beginner`, `Intermediate`, `Advanced`
+- `MatchFormat`: `FiveASide`, `SevenASide`, `ElevenASide`
+- `MatchStatus`: `Pending`, `Accepted`, `Rejected`, `Cancelled`, `Finished`
+- `TeamInvitationStatus`: `Pending`, `Accepted`, `Declined`, `Cancelled`
+- `NotificationType`: `TeamInvitationReceived`, `TeamMemberJoined` (extensible)
 
-Status:
+### Domain Rules
 
+- A `TimeSlot` represents published team availability.
+- A `MatchRequest` represents a challenge from a requesting team against a time slot.
+- `MatchRequest.Status` tracks the match lifecycle (`Pending` -> `Accepted`/`Rejected`/`Cancelled`, then `Finished`).
+- A match request references a football pitch (`FootballPitchId`).
+- A team has one captain and accepted members through `TeamMember`.
+- Team invitations are created for existing users (lookup by email). A pending invitation must be accepted before creating a `TeamMember`.
+- Only one pending invitation should exist for the same team and invited user.
+- `TeamFormationSlot` stores the team formation layout. Slots are created for the team format (5/7/11-a-side) with no player assigned by default.
+- A team formation always contains one goalkeeper slot (`IsGoalkeeper=true`) in a fixed goal position; the assigned player may change.
+- A player can be assigned to at most one formation slot per team, and only accepted team members can be assigned.
+
+### ERD
+
+```mermaid
+erDiagram
+    USER ||--o{ TEAM : captains
+    USER ||--o{ TEAM_MEMBER : joins
+    TEAM ||--o{ TEAM_MEMBER : has
+    TEAM ||--o{ TEAM_INVITATION : has
+    USER ||--o{ TEAM_INVITATION : invited
+    USER ||--o{ TEAM_INVITATION : invited_by
+    TEAM ||--o{ TEAM_FORMATION_SLOT : has
+    USER o|--o{ TEAM_FORMATION_SLOT : assigned_to
+    USER ||--o{ NOTIFICATION : receives
+
+    TEAM ||--o{ TIME_SLOT : publishes
+    TIME_SLOT ||--o{ MATCH_REQUEST : receives
+    TEAM ||--o{ MATCH_REQUEST : requests
+    FOOTBALL_PITCH ||--o{ MATCH_REQUEST : hosts
+
+    USER {
+        guid Id PK
+        string Email
+        string PasswordHash
+        enum UserRole
+        string Name
+        string PreferredPosition
+    }
+
+    TEAM {
+        guid Id PK
+        guid CaptainId FK
+        string Name
+        enum MatchFormat
+        enum SkillLevel
+    }
+
+    TEAM_MEMBER {
+        guid UserId PK,FK
+        guid TeamId PK,FK
+        enum MemberRole
+    }
+
+    TEAM_INVITATION {
+        guid Id PK
+        guid TeamId FK
+        guid InvitedUserId FK
+        guid InvitedByUserId FK
+        enum Status
+        datetime RespondedDateTime
+    }
+
+    TEAM_FORMATION_SLOT {
+        guid Id PK
+        guid TeamId FK
+        string SlotKey
+        guid PlayerId FK
+        decimal X
+        decimal Y
+        bool IsGoalkeeper
+    }
+
+    NOTIFICATION {
+        guid Id PK
+        guid UserId FK
+        enum Type
+        string Title
+        string Message
+        bool IsRead
+        string RelatedEntityType
+        guid RelatedEntityId
+    }
+
+    TIME_SLOT {
+        guid Id PK
+        guid TeamId FK
+        datetime StartTime
+        datetime EndTime
+    }
+
+    MATCH_REQUEST {
+        guid Id PK
+        guid TimeSlotId FK
+        guid RequestingTeamId FK
+        guid FootballPitchId FK
+        enum Status
+    }
+
+    FOOTBALL_PITCH {
+        guid Id PK
+        string Name
+    }
 ```
-Pending  → Accepted      challenger or slot owner agrees
-Pending  → Rejected      slot owner declines
-Pending | Accepted → Cancelled
-Accepted, pitch set → shown as Confirmed
-Accepted → Finished      after the match, with a result
-```
 
-One slot has at most one accepted request. A published slot has no opponent and no pitch. `FootballPitchId` is null until confirmation.
+## Frontend Architecture
 
-A player who is not on a team has a player-to-match membership, separate from `TeamMember`. Notifications and the Overview activity feed are a feed of domain events. An external booking stores a provider reference on the confirmed match. The pitch map is a view of `FootballPitch`, not a separate entity.
+### Architectural Style
 
-## 4. HTTP API
+The frontend is a React 19 + TypeScript SPA built with Vite. It uses a feature-oriented structure with shared modules for cross-cutting UI and infrastructure code.
 
-```
-POST   /api/users/register
-POST   /api/users/login
-GET    /api/users/me
-PUT    /api/users/me
+### Main Technologies
 
-GET    /api/football-pitches
-POST   /api/football-pitches
+- React Router for routing
+- TanStack Query for server state
+- Axios for HTTP requests
+- Tailwind CSS and shadcn/ui for UI
 
-POST   /api/teams
-PUT    /api/teams/{id}
-GET    /api/teams/my
-GET    /api/teams/{id}
-GET    /api/teams/{id}/members
-POST   /api/teams/{id}/members
-PUT    /api/teams/{id}/members/{userId}
+### Application Structure
 
-POST   /api/time-slots
-GET    /api/time-slots/search          text, skill, format, day, area
-PUT    /api/time-slots/{id}
-DELETE /api/time-slots/{id}
-
-POST   /api/match-requests
-POST   /api/match-requests/{id}/accept
-POST   /api/match-requests/{id}/reject
-POST   /api/match-requests/{id}/cancel
-POST   /api/match-requests/{id}/confirm    body: footballPitchId
-GET    /api/match-requests/mine
-```
-
-Search with no matches is an empty list. Errors use the `Result` payload: validation is 400, missing entities are 404, unauthenticated calls are 401, and forbidden captain or admin actions are 403.
-
-## 5. Frontend
-
-React 19, TypeScript, Vite, Tailwind 4, shadcn/ui, React Router, TanStack Query, axios.
-
-```
+```text
 src/
-├── components/          feature components
-│   └── ui/              shadcn primitives
-├── context/             auth context (user, token, login, logout)
-├── hooks/
-├── lib/                 utils, token storage, query client
-├── pages/               one page per route
-├── routes/              router, RequireAuth
-├── services/
-│   ├── api/             axios calls
-│   ├── mutations/
-│   └── queries/
-└── types/
+├── app/                 App composition and router
+├── features/            Feature modules
+│   └── auth/            Example: pages, routes, context, services, types
+├── shared/              Cross-feature code
+│   ├── api/             Axios client and API error handling
+│   ├── lib/             Shared utilities (e.g. query client)
+│   ├── ui/              Reusable UI primitives
+│   ├── pages/           Shared pages (e.g. placeholder)
+│   └── types/           Shared API/types
+├── hooks/               Shared hooks
+└── assets/              Static assets
 ```
 
-The shell is a fixed sidebar, a top bar (area, notifications, avatar), and a page content region. On a narrow viewport the sidebar becomes a bottom nav.
+### State and Data Flow
 
-| Route | Screen | Contents |
-|---|---|---|
-| `/login`, `/register` | Sign-in, sign-up | Public, outside the shell |
-| `/`, `/dashboard` | Overview | Stats, upcoming matches, activity, publish and discover actions |
-| `/discover` | Find matches | Search, skill, format, day; opponent cards; Challenge |
-| `/teams`, `/teams/:id` | My teams | Squad list, create team, members, availability |
-| `/schedule` | Schedule | Month calendar and the Overview upcoming list |
-| `/pitches` | Football pitches | Search, format, price band, details, map |
-| `/profile` | My profile | Name, email, position, skill, location, phone |
+- `main.tsx` composes global providers: `QueryClientProvider` and `AuthProvider`.
+- Server state is managed by TanStack Query.
+- Authentication state is managed by React context and persisted in local storage.
+- The shared Axios client attaches the bearer token to requests.
+- On unauthorized API responses (`401`) for authenticated requests, local auth state is cleared and the user is redirected to login.
+- Route access is controlled by feature routing guards (`RequireAuth`).
 
-Publish is a dialog on Overview, Discover, and Schedule and creates a time slot. Challenge creates a match request. Routes under `RequireAuth` require a session. The axios client sends the bearer token and clears the session on 401.
+## Cross-Cutting Concerns
 
-Server state is React Query. Auth state is React context plus local storage. Accepted requests with a pitch render as Confirmed. Pending stays Pending. Rejected and Cancelled are omitted from the upcoming list.
+| Concern | Approach |
+|---|---|
+| Authentication | JWT bearer tokens; frontend stores session and sends `Authorization: Bearer <token>`. |
+| Authorization | Role/ownership rules are enforced by backend policies/handlers (admin and captain-specific actions). |
+| Validation | FluentValidation via application validation behavior before handler execution. |
+| Error handling | Application returns `Result`/`Result<T>`; API maps failures to HTTP responses. |
+| Persistence | EF Core with SQL Server; migrations applied at startup. |
+| Configuration | Options bound from configuration (connection strings, CORS, JWT, admin seed settings). |
+| API documentation | OpenAPI + Scalar enabled in development. |
+
+## Design Constraints
+
+- Keep controllers thin; business/use-case logic belongs in application handlers and domain model.
+- Keep dependencies pointing inward toward Domain/Application.
+- Keep infrastructure concerns (DB, auth plumbing, external services) behind interfaces where appropriate.
+- Organize frontend code by feature; keep reusable code in `shared/`.
+- Keep this document focused on architecture and structure; detailed endpoint contracts and UI behavior belong in dedicated docs.
