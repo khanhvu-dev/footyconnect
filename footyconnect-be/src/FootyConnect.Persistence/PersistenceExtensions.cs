@@ -7,12 +7,18 @@ namespace FootyConnect.Persistence;
 
 public static class PersistenceExtensions
 {
+    private const int MaxRetryCount = 5;
+    private static readonly TimeSpan MaxRetryDelay = TimeSpan.FromSeconds(10);
+
     public static IServiceCollection AddPersistence(this IServiceCollection services, string connectionString, int? commandTimeout = null)
     {
         services.AddDbContext<FootyConnectDbContext>(options =>
         {
             options.UseSqlServer(connectionString, sql =>
             {
+                sql.EnableRetryOnFailure(MaxRetryCount, MaxRetryDelay, null);
+                sql.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery);
+
                 if (commandTimeout.HasValue)
                 {
                     sql.CommandTimeout(commandTimeout);
@@ -29,6 +35,9 @@ public static class PersistenceExtensions
     {
         services.AddScoped(typeof(IRepository<,>), typeof(Repository<,>));
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<ITeamRepository, TeamRepository>();
+        services.AddScoped<IMatchRequestRepository, MatchRequestRepository>();
+        services.AddScoped<IMatchRepository, MatchRepository>();
 
         services.AddScoped(typeof(IUnitOfWork), services =>
         {
