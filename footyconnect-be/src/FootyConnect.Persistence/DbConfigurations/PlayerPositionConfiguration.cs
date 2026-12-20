@@ -7,7 +7,7 @@ namespace FootyConnect.Persistence.DbConfigurations
 {
     public class PlayerPositionConfiguration : IEntityTypeConfiguration<PlayerPosition>
     {
-        private static readonly DateTime SeedCreatedDateTime = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime SeedCreatedAtUtc = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
         public void Configure(EntityTypeBuilder<PlayerPosition> builder)
         {
@@ -48,7 +48,7 @@ namespace FootyConnect.Persistence.DbConfigurations
                 Name = name,
                 PositionGroup = positionGroup,
                 SortOrder = id,
-                CreatedDateTime = SeedCreatedDateTime
+                CreatedAtUtc = SeedCreatedAtUtc
             };
         }
     }

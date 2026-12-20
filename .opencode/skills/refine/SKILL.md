@@ -14,7 +14,7 @@ Write `docs/stories/<story>/specification.md`. The spec states what the story do
 
 Use one of these folders. Do not invent a new folder.
 
-`entity-and-database-refactor` `account-access` `player-profile` `team-management` `matchmaking` `dashboard-overview` `football-pitches` `match-schedule` `independent-players` `pitch-booking` `administration` `notifications`
+`entity-and-database-refactor` `technical-kpi-hardening` `account-access` `player-profile` `team-management` `matchmaking` `dashboard-overview` `football-pitches` `match-schedule` `independent-players` `pitch-booking` `administration` `notifications`
 
 ## Read first
 

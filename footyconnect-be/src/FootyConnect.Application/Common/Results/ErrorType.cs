@@ -10,5 +10,7 @@ public enum ErrorType
     UnauthorizedError,
     NotFoundError,
     InternalServerError,
-    ForbiddenError
+    ForbiddenError,
+    ConflictError,
+    TooManyRequestsError
 }

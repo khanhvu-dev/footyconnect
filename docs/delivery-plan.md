@@ -6,6 +6,8 @@ Estimates assume one developer. Weeks are sequential from the start of Phase 0.
 
 The **Entity and database refactor** is an internal prerequisite for Phase 2. It changes the model and database without shipping new screen behavior, so it does not change the phase order below.
 
+The **Technical KPI hardening** story is an internal backend track. It exposes a small v2 slice of discovery, match requests, and matches to exercise the KPI techniques, and it does not change the phase order below.
+
 | Phase | When | What ships |
 |---|---|---|
 | 0 — Accounts | Week 1 | Sign-up and sign-in. |

@@ -39,6 +39,8 @@ public static class ResultExtensions
             ErrorType.InternalServerError => new ObjectResult(result) { StatusCode = 500 },
             ErrorType.ForbiddenError => new ForbidResult(),
             ErrorType.UnauthorizedError => new UnauthorizedResult(),
+            ErrorType.ConflictError => new ConflictObjectResult(result),
+            ErrorType.TooManyRequestsError => new ObjectResult(result) { StatusCode = 429 },
             _ => new ObjectResult(result) { StatusCode = 500 }
         };
     }

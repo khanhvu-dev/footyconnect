@@ -140,7 +140,7 @@ Detailed request and response contracts belong in the story specifications and O
 
 ### Entities
 
-`Entity<TKey>` provides `Id`, `CreatedDateTime`, and `UpdatedDateTime`. `TeamMember` is a join entity with a surrogate key and a unique `(TeamId, UserId)` pair.
+`Entity<TKey>` provides `Id`, `CreatedAtUtc`, and `UpdatedAtUtc`. `TeamMember` is a join entity with a surrogate key and a unique `(TeamId, UserId)` pair.
 
 | Entity | Key fields (planned/current) | Relationships |
 |---|---|---|

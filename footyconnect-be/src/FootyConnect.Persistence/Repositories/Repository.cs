@@ -15,13 +15,13 @@ public class Repository<TEntity, TKey>(FootyConnectDbContext dbContext, IDateTim
 
     public async Task AddAsync(TEntity entity, CancellationToken cancellationToken)
     {
-        entity.CreatedDateTime = _dateTimeProvider.UtcNow;
+        entity.CreatedAtUtc = _dateTimeProvider.UtcNow;
         await DbSet.AddAsync(entity, cancellationToken);
     }
 
     public Task UpdateAsync(TEntity entity, CancellationToken cancellationToken)
     {
-        entity.UpdatedDateTime = _dateTimeProvider.UtcNow;
+        entity.UpdatedAtUtc = _dateTimeProvider.UtcNow;
         return Task.CompletedTask;
     }
 

@@ -28,14 +28,14 @@ namespace FootyConnect.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("CreatedDateTime")
+                    b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime?>("UpdatedDateTime")
+                    b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -62,7 +62,7 @@ namespace FootyConnect.Persistence.Migrations
                     b.Property<DateTime?>("ConfirmedAtUtc")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("CreatedDateTime")
+                    b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime>("EndUtc")
@@ -96,7 +96,7 @@ namespace FootyConnect.Persistence.Migrations
                     b.Property<Guid>("TeamBId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime?>("UpdatedDateTime")
+                    b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -122,7 +122,7 @@ namespace FootyConnect.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("CreatedDateTime")
+                    b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime>("ExpiresAtUtc")
@@ -169,7 +169,7 @@ namespace FootyConnect.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<DateTime?>("UpdatedDateTime")
+                    b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -203,7 +203,7 @@ namespace FootyConnect.Persistence.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
-                    b.Property<DateTime>("CreatedDateTime")
+                    b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Name")
@@ -219,7 +219,7 @@ namespace FootyConnect.Persistence.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
-                    b.Property<DateTime?>("UpdatedDateTime")
+                    b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -234,7 +234,7 @@ namespace FootyConnect.Persistence.Migrations
                         {
                             Id = 1,
                             Code = "GK",
-                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Goalkeeper",
                             PositionGroup = "Goalkeeper",
                             SortOrder = 1
@@ -243,7 +243,7 @@ namespace FootyConnect.Persistence.Migrations
                         {
                             Id = 2,
                             Code = "CB",
-                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Centre Back",
                             PositionGroup = "Defender",
                             SortOrder = 2
@@ -252,7 +252,7 @@ namespace FootyConnect.Persistence.Migrations
                         {
                             Id = 3,
                             Code = "LB",
-                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Left Back",
                             PositionGroup = "Defender",
                             SortOrder = 3
@@ -261,7 +261,7 @@ namespace FootyConnect.Persistence.Migrations
                         {
                             Id = 4,
                             Code = "RB",
-                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Right Back",
                             PositionGroup = "Defender",
                             SortOrder = 4
@@ -270,7 +270,7 @@ namespace FootyConnect.Persistence.Migrations
                         {
                             Id = 5,
                             Code = "CDM",
-                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Defensive Midfielder",
                             PositionGroup = "Midfielder",
                             SortOrder = 5
@@ -279,7 +279,7 @@ namespace FootyConnect.Persistence.Migrations
                         {
                             Id = 6,
                             Code = "CM",
-                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Central Midfielder",
                             PositionGroup = "Midfielder",
                             SortOrder = 6
@@ -288,7 +288,7 @@ namespace FootyConnect.Persistence.Migrations
                         {
                             Id = 7,
                             Code = "CAM",
-                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Attacking Midfielder",
                             PositionGroup = "Midfielder",
                             SortOrder = 7
@@ -297,7 +297,7 @@ namespace FootyConnect.Persistence.Migrations
                         {
                             Id = 8,
                             Code = "LW",
-                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Left Wing",
                             PositionGroup = "Forward",
                             SortOrder = 8
@@ -306,7 +306,7 @@ namespace FootyConnect.Persistence.Migrations
                         {
                             Id = 9,
                             Code = "RW",
-                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Right Wing",
                             PositionGroup = "Forward",
                             SortOrder = 9
@@ -315,7 +315,7 @@ namespace FootyConnect.Persistence.Migrations
                         {
                             Id = 10,
                             Code = "ST",
-                            CreatedDateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Striker",
                             PositionGroup = "Forward",
                             SortOrder = 10
@@ -328,7 +328,7 @@ namespace FootyConnect.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("CreatedDateTime")
+                    b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<Guid>("ManagerId")
@@ -355,7 +355,7 @@ namespace FootyConnect.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<DateTime?>("UpdatedDateTime")
+                    b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -371,7 +371,7 @@ namespace FootyConnect.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("CreatedDateTime")
+                    b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<bool>("IsActive")
@@ -391,7 +391,7 @@ namespace FootyConnect.Persistence.Migrations
                     b.Property<Guid>("TeamId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime?>("UpdatedDateTime")
+                    b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<Guid>("UserId")
@@ -413,7 +413,7 @@ namespace FootyConnect.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("CreatedDateTime")
+                    b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Email")
@@ -433,7 +433,7 @@ namespace FootyConnect.Persistence.Migrations
                     b.Property<int?>("SkillLevel")
                         .HasColumnType("int");
 
-                    b.Property<DateTime?>("UpdatedDateTime")
+                    b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("UserRole")

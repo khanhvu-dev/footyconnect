@@ -22,6 +22,11 @@ services.Configure<AppSettings>(configuration);
 
 services.Configure<AdminOptions>(configuration.GetSection(AdminOptions.SectionName));
 
+services.Configure<DiscoveryOptions>(configuration.GetSection(DiscoveryOptions.SectionName));
+services.Configure<MatchRequestOptions>(configuration.GetSection(MatchRequestOptions.SectionName));
+services.Configure<RateLimitingOptions>(configuration.GetSection(RateLimitingOptions.SectionName));
+services.Configure<IdempotencyOptions>(configuration.GetSection(IdempotencyOptions.SectionName));
+
 var corsOptions = configuration.GetSection(CorsOptions.SectionName).Get<CorsOptions>() ?? new CorsOptions();
 
 services.AddCors(options =>
@@ -90,3 +95,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }
