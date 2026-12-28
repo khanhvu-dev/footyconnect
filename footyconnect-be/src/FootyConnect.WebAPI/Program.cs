@@ -51,6 +51,8 @@ services.AddOpenApi(options =>
 
 services.AddPersistence(appSettings.ConnectionStrings.FootyConnectDb);
 
+services.AddMemoryCache();
+
 services.AddInfrastructure();
 
 services.AddHandlers();

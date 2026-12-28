@@ -38,6 +38,7 @@ public static class PersistenceExtensions
         services.AddScoped<ITeamRepository, TeamRepository>();
         services.AddScoped<IMatchRequestRepository, MatchRequestRepository>();
         services.AddScoped<IMatchRepository, MatchRepository>();
+        services.AddScoped<IDiscoveryRepository, DiscoveryRepository>();
 
         services.AddScoped(typeof(IUnitOfWork), services =>
         {

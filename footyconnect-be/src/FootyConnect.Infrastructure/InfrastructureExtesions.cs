@@ -1,8 +1,11 @@
 ﻿using FootyConnect.Application.Abstractions;
 using FootyConnect.CrossCuttingConcerns.DateTimes;
 using FootyConnect.Infrastructure.Authentication;
+using FootyConnect.Infrastructure.Caching;
+using FootyConnect.Infrastructure.ConfigurationOptions;
 using FootyConnect.Infrastructure.DateTimes;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace FootyConnect.Infrastructure;
 
@@ -13,6 +16,22 @@ public static class InfrastructureExtesions
         services.AddDateTimeProvider();
         services.AddJwtProvider();
         services.AddPasswordHasher();
+        services.AddDiscoveryCache();
+
+        return services;
+    }
+
+    public static IServiceCollection AddDiscoveryCache(this IServiceCollection services)
+    {
+        services.AddOptions<DiscoveryOptions>();
+        services.AddSingleton<IDiscoveryFeedSettings>(provider =>
+            provider.GetRequiredService<IOptions<DiscoveryOptions>>().Value);
+        services.AddSingleton<DiscoveryCache>();
+        services.AddKeyedSingleton<IDiscoveryCache>(
+            DiscoveryCacheKeys.Feed,
+            (provider, _) => provider.GetRequiredService<DiscoveryCache>());
+        services.AddSingleton<IDiscoveryCacheInvalidator>(provider =>
+            provider.GetRequiredService<DiscoveryCache>());
 
         return services;
     }

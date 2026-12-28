@@ -1,6 +1,8 @@
+using FootyConnect.Application.Abstractions;
+
 namespace FootyConnect.Infrastructure.ConfigurationOptions;
 
-public class DiscoveryOptions
+public class DiscoveryOptions : IDiscoveryFeedSettings
 {
     public const string SectionName = "Discovery";
 
