@@ -62,7 +62,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<DbContextOptions>();
             services.RemoveAll<IDbContextOptionsConfiguration<FootyConnectDbContext>>();
             services.AddDbContext<FootyConnectDbContext>(options =>
-                options.UseSqlServer(_connectionString));
+                options.UseSqlServer(_connectionString, sql =>
+                {
+                    sql.EnableRetryOnFailure(5, TimeSpan.FromMilliseconds(200), null);
+                    sql.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery);
+                }));
 
             services.AddAuthentication(options =>
             {

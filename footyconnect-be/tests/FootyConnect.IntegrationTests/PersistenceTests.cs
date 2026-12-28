@@ -50,6 +50,60 @@ public sealed class PersistenceTests(SqlServerFixture sqlServerFixture) : IAsync
     }
 
     [Fact]
+    public async Task UnitOfWork_ExecuteInTransactionAsync_CommitsAndRollsBackWithExecutionStrategy()
+    {
+        string committedName = "Committed Pitch";
+        string rolledBackName = "Rolled Back Pitch";
+
+        using (IServiceScope scope = _factory.Services.CreateScope())
+        {
+            IUnitOfWork unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+            IRepository<FootballPitch, Guid> repository =
+                scope.ServiceProvider.GetRequiredService<IRepository<FootballPitch, Guid>>();
+            FootyConnectDbContext dbContext =
+                scope.ServiceProvider.GetRequiredService<FootyConnectDbContext>();
+
+            async Task<bool> CommitOperation(CancellationToken cancellationToken)
+            {
+                await repository.AddAsync(
+                    new FootballPitch { Id = Guid.NewGuid(), Name = committedName },
+                    cancellationToken);
+                await unitOfWork.SaveChangesAsync(cancellationToken);
+                return true;
+            }
+
+            async Task<bool> RollbackOperation(CancellationToken cancellationToken)
+            {
+                await repository.AddAsync(
+                    new FootballPitch { Id = Guid.NewGuid(), Name = rolledBackName },
+                    cancellationToken);
+                await unitOfWork.SaveChangesAsync(cancellationToken);
+                throw new InvalidOperationException("Simulated failure.");
+            }
+
+            bool committed = await unitOfWork.ExecuteInTransactionAsync(
+                CommitOperation,
+                System.Data.IsolationLevel.Serializable);
+
+            Assert.True(committed);
+            Assert.Null(dbContext.Database.CurrentTransaction);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                unitOfWork.ExecuteInTransactionAsync(
+                    RollbackOperation,
+                    System.Data.IsolationLevel.Serializable));
+
+            Assert.Null(dbContext.Database.CurrentTransaction);
+        }
+
+        using IServiceScope verifyScope = _factory.Services.CreateScope();
+        FootyConnectDbContext verifyContext =
+            verifyScope.ServiceProvider.GetRequiredService<FootyConnectDbContext>();
+        Assert.True(await verifyContext.FootballPitches.AnyAsync(pitch => pitch.Name == committedName));
+        Assert.False(await verifyContext.FootballPitches.AnyAsync(pitch => pitch.Name == rolledBackName));
+    }
+
+    [Fact]
     public async Task GenericRepositoryExtensions_ExecuteReadOperations()
     {
         TestData data = await SeedAsync();

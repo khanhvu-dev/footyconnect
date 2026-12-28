@@ -38,9 +38,9 @@ public class Repository<TEntity, TKey>(FootyConnectDbContext dbContext, IDateTim
         return DbContext.Set<TEntity>();
     }
 
-    public async Task<List<T>> ToListAsync<T>(IQueryable<T> query)
+    public async Task<List<T>> ToListAsync<T>(IQueryable<T> query, CancellationToken cancellationToken = default)
     {
-        return await query.ToListAsync();
+        return await query.ToListAsync(cancellationToken);
     }
 
     public virtual async Task<TEntity?> GetByIdAsync(TKey id, CancellationToken cancellationToken = default)
