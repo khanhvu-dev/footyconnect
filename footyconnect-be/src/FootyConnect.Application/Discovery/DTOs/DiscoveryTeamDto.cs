@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using FootyConnect.Application.Common.Links;
 using FootyConnect.Domain.Enums;
 
 namespace FootyConnect.Application.Discovery.DTOs;
@@ -17,4 +19,7 @@ public class DiscoveryTeamDto
     public int MemberCount { get; set; }
 
     public bool? IsBusy { get; set; }
+
+    [JsonPropertyName("_links")]
+    public IReadOnlyDictionary<string, LinkDto> Links { get; set; } = new Dictionary<string, LinkDto>();
 }

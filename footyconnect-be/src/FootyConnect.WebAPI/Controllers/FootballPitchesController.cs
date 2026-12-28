@@ -1,4 +1,5 @@
-﻿using FootyConnect.Application.Common;
+﻿using Asp.Versioning;
+using FootyConnect.Application.Common;
 using FootyConnect.Application.Common.Results;
 using FootyConnect.Application.FootballPitches.Create;
 using FootyConnect.Application.FootballPitches.DTOs;
@@ -11,6 +12,7 @@ namespace FootyConnect.WebAPI.Controllers;
 
 [Authorize(Roles = Roles.Admin)]
 [ApiController]
+[ApiVersionNeutral]
 [Route("api/football-pitches")]
 public class FootballPitchesController(Dispatcher dispatcher) : ControllerBase
 {

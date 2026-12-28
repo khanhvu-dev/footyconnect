@@ -1,3 +1,4 @@
+using FootyConnect.Application.Common.Links;
 using FootyConnect.Domain.Repositories;
 
 namespace FootyConnect.Application.Discovery.DTOs;
@@ -20,6 +21,23 @@ public static class DiscoveryTeamDtoMappingConfiguration
             SkillLevel = row.SkillLevel,
             MemberCount = row.MemberCount,
             IsBusy = row.IsBusy
+        };
+    }
+
+    public static DiscoveryTeamDto WithLinks(
+        this DiscoveryTeamDto dto,
+        IReadOnlyDictionary<string, LinkDto> links)
+    {
+        return new DiscoveryTeamDto
+        {
+            Id = dto.Id,
+            Name = dto.Name,
+            ManagerName = dto.ManagerName,
+            MatchFormat = dto.MatchFormat,
+            SkillLevel = dto.SkillLevel,
+            MemberCount = dto.MemberCount,
+            IsBusy = dto.IsBusy,
+            Links = links
         };
     }
 }

@@ -2,6 +2,7 @@ using FootyConnect.Application;
 using FootyConnect.Application.Abstractions;
 using FootyConnect.Application.Abstractions.Queries;
 using FootyConnect.Application.Common;
+using FootyConnect.Application.Common.Links;
 using FootyConnect.Application.Common.Results;
 using FootyConnect.Application.Discovery.DTOs;
 using FootyConnect.Application.Discovery.GetDiscoveryFeed;
@@ -82,7 +83,11 @@ public sealed class DiscoveryQueryTests
     {
         var inner = new RecordingQueryHandler();
         var cache = new InMemoryDiscoveryCache();
-        var handler = new CachedDiscoveryFeedQueryHandler(inner, cache, Settings);
+        var handler = new CachedDiscoveryFeedQueryHandler(
+            inner,
+            cache,
+            Settings,
+            new ResourceLinkBuilder());
         var query = CreateQuery();
 
         Result<PagedResult<DiscoveryTeamDto>> first = await handler.HandleAsync(query, CancellationToken.None);
@@ -92,7 +97,10 @@ public sealed class DiscoveryQueryTests
         Assert.True(second.IsSuccess);
         Assert.Equal(1, inner.CallCount);
         Assert.Equal(1, cache.SetCount);
-        Assert.Same(first.Value, second.Value);
+        Assert.NotSame(first.Value, second.Value);
+        Assert.Equal(first.Value.Total, second.Value.Total);
+        Assert.Contains(LinkRelations.Self, first.Value.Links.Keys);
+        Assert.Contains(LinkRelations.Self, second.Value.Links.Keys);
 
         await handler.HandleAsync(query with { Page = 2 }, CancellationToken.None);
         Assert.Equal(2, inner.CallCount);

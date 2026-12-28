@@ -1,4 +1,5 @@
-﻿using FootyConnect.Application.Common;
+﻿using Asp.Versioning;
+using FootyConnect.Application.Common;
 using FootyConnect.Application.Common.Results;
 using FootyConnect.Application.Users.DTOs;
 using FootyConnect.Application.Users.GetCurrentUser;
@@ -12,6 +13,7 @@ using System.Security.Claims;
 namespace FootyConnect.WebAPI.Controllers;
 
 [ApiController]
+[ApiVersionNeutral]
 [Route("api/users")]
 public class UsersController(Dispatcher dispatcher) : ControllerBase  
 {

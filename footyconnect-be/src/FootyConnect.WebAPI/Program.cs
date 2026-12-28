@@ -1,9 +1,11 @@
+using Asp.Versioning;
 using FootyConnect.Application;
 using FootyConnect.Application.Common.Results;
 using FootyConnect.Infrastructure;
 using FootyConnect.Infrastructure.ConfigurationOptions;
 using FootyConnect.Persistence;
 using FootyConnect.WebAPI;
+using FootyConnect.WebAPI.Versioning;
 using FootyConnect.WebAPI.Data;
 using FootyConnect.WebAPI.OptionsSetup;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -44,9 +46,32 @@ services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.Converters.Add(new ResultConverterFactory());
 });
 
-services.AddOpenApi(options =>
+// Keep the existing v1 document for the version-neutral routes. AV0029 expects all
+// OpenAPI documents to be produced per API version, but v1 has no versioned routes.
+services.AddOpenApi("v1", options =>
 {
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+    options.ShouldInclude = description =>
+        description.ActionDescriptor.EndpointMetadata
+            .OfType<ApiVersionMetadata>()
+            .Any(metadata => metadata.IsApiVersionNeutral);
+});
+
+services.AddApiVersioning(options =>
+{
+    options.DefaultApiVersion = new ApiVersion(2, 0);
+    options.ReportApiVersions = true;
+    options.ApiVersionReader = new ApiPathVersionReader();
+})
+.AddMvc()
+.AddApiExplorer(options =>
+{
+    options.GroupNameFormat = "'v'VVV";
+    options.SubstituteApiVersionInUrl = true;
+})
+.AddOpenApi(options =>
+{
+    options.Document.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
 });
 
 services.AddPersistence(appSettings.ConnectionStrings.FootyConnectDb);
@@ -79,7 +104,7 @@ using (var scope = app.Services.CreateScope())
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().WithDocumentPerVersion();
     app.MapScalarApiReference();
 }
 
