@@ -4,6 +4,8 @@ using FootyConnect.Application.Common;
 using FootyConnect.Application.Common.Results;
 using FootyConnect.Application.Discovery.DTOs;
 using FootyConnect.Application.Discovery.GetDiscoveryFeed;
+using FootyConnect.Application.MatchRequests.Create;
+using FootyConnect.Application.MatchRequests.DTOs;
 using FootyConnect.Domain.Entities;
 using FootyConnect.Domain.Enums;
 using FootyConnect.Domain.Repositories;
@@ -356,6 +358,53 @@ public sealed class DiscoveryTests(SqlServerFixture sqlServerFixture) : IAsyncLi
         Result<PagedResult<DiscoveryTeamDto>> refreshed = await DispatchAsync(query);
         Assert.True(refreshed.IsSuccess);
         Assert.Equal(3, refreshed.Value.Total);
+    }
+
+    [Fact]
+    public async Task Discovery_CacheIsInvalidatedByMatchRequestWrite()
+    {
+        TestData data = await SeedAsync();
+        using (IServiceScope scope = _factory.Services.CreateScope())
+        {
+            FootyConnectDbContext dbContext =
+                scope.ServiceProvider.GetRequiredService<FootyConnectDbContext>();
+            Team teamB = await dbContext.Teams.SingleAsync(team => team.Id == data.TeamB.Id);
+            teamB.MatchFormat = MatchFormat.FiveASide;
+            await dbContext.SaveChangesAsync(CancellationToken.None);
+        }
+
+        Guid callerId = data.SquadMemberA1.Id;
+        var query = new GetDiscoveryFeedQuery(callerId);
+        Result<PagedResult<DiscoveryTeamDto>> warmResult = await DispatchAsync(query);
+        Assert.True(warmResult.IsSuccess);
+        Assert.Equal(2, warmResult.Value.Total);
+
+        await SeedTeamAsync(data.ManagerB.Id, "Charlie FC", MatchFormat.FiveASide, SkillLevel.Beginner);
+
+        Result<PagedResult<DiscoveryTeamDto>> cachedResult = await DispatchAsync(query);
+        Assert.True(cachedResult.IsSuccess);
+        Assert.Equal(2, cachedResult.Value.Total);
+
+        DateTime startUtc = DateTime.UtcNow.Date.AddDays(3).AddHours(18);
+        using (IServiceScope scope = _factory.Services.CreateScope())
+        {
+            var dispatcher = scope.ServiceProvider.GetRequiredService<Dispatcher>();
+            Result<MatchRequestDto> createResult = await dispatcher.DispatchAsync(
+                new CreateMatchRequestCommand(
+                    data.ManagerA.Id,
+                    data.TeamA.Id,
+                    data.TeamB.Id,
+                    startUtc,
+                    startUtc.AddHours(1),
+                    MatchFormat.FiveASide,
+                    "Cache invalidation"),
+                CancellationToken.None);
+            Assert.True(createResult.IsSuccess);
+        }
+
+        Result<PagedResult<DiscoveryTeamDto>> refreshedResult = await DispatchAsync(query);
+        Assert.True(refreshedResult.IsSuccess);
+        Assert.Equal(3, refreshedResult.Value.Total);
     }
 
     [Fact]

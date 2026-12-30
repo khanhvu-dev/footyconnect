@@ -6,9 +6,11 @@ using FootyConnect.Application.Matches.DTOs;
 using FootyConnect.Application.Matches.Get;
 using FootyConnect.WebAPI.Filters;
 using FootyConnect.WebAPI.Models.V2.Matches;
+using FootyConnect.WebAPI.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace FootyConnect.WebAPI.Controllers.V2;
@@ -22,6 +24,7 @@ public sealed class MatchesV2Controller(Dispatcher dispatcher) : ControllerBase
     private readonly Dispatcher _dispatcher = dispatcher;
 
     [HttpGet("{id:guid}")]
+    [EnableRateLimiting(RateLimitPolicies.V2Read)]
     public async Task<ActionResult<Result<MatchDto>>> Get(
         Guid id,
         CancellationToken cancellationToken)
@@ -39,6 +42,7 @@ public sealed class MatchesV2Controller(Dispatcher dispatcher) : ControllerBase
     }
 
     [HttpPost("{id:guid}/cancel")]
+    [EnableRateLimiting(RateLimitPolicies.V2Write)]
     [ServiceFilter(typeof(IdempotencyFilter))]
     public async Task<ActionResult<Result<MatchDto>>> Cancel(
         Guid id,

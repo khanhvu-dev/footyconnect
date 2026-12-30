@@ -10,8 +10,10 @@ using FootyConnect.Application.MatchRequests.Get;
 using FootyConnect.Application.MatchRequests.List;
 using FootyConnect.WebAPI.Filters;
 using FootyConnect.WebAPI.Models.V2.MatchRequests;
+using FootyConnect.WebAPI.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace FootyConnect.WebAPI.Controllers.V2;
@@ -25,6 +27,7 @@ public sealed class MatchRequestsV2Controller(Dispatcher dispatcher) : Controlle
     private readonly Dispatcher _dispatcher = dispatcher;
 
     [HttpPost]
+    [EnableRateLimiting(RateLimitPolicies.V2Write)]
     [ServiceFilter(typeof(IdempotencyFilter))]
     [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<ActionResult<Result<MatchRequestDto>>> Create(
@@ -56,6 +59,7 @@ public sealed class MatchRequestsV2Controller(Dispatcher dispatcher) : Controlle
     }
 
     [HttpGet]
+    [EnableRateLimiting(RateLimitPolicies.V2Read)]
     public async Task<ActionResult<Result<PagedResult<MatchRequestDto>>>> List(
         [FromQuery] GetMatchRequestsRequest request,
         CancellationToken cancellationToken)
@@ -78,6 +82,7 @@ public sealed class MatchRequestsV2Controller(Dispatcher dispatcher) : Controlle
     }
 
     [HttpGet("{id:guid}")]
+    [EnableRateLimiting(RateLimitPolicies.V2Read)]
     public async Task<ActionResult<Result<MatchRequestDto>>> Get(
         Guid id,
         CancellationToken cancellationToken)
@@ -95,6 +100,7 @@ public sealed class MatchRequestsV2Controller(Dispatcher dispatcher) : Controlle
     }
 
     [HttpPost("{id:guid}/accept")]
+    [EnableRateLimiting(RateLimitPolicies.V2Write)]
     [ServiceFilter(typeof(IdempotencyFilter))]
     public async Task<ActionResult<Result<MatchRequestDto>>> Accept(
         Guid id,
@@ -118,6 +124,7 @@ public sealed class MatchRequestsV2Controller(Dispatcher dispatcher) : Controlle
     }
 
     [HttpPost("{id:guid}/decline")]
+    [EnableRateLimiting(RateLimitPolicies.V2Write)]
     [ServiceFilter(typeof(IdempotencyFilter))]
     public async Task<ActionResult<Result<MatchRequestDto>>> Decline(
         Guid id,
@@ -141,6 +148,7 @@ public sealed class MatchRequestsV2Controller(Dispatcher dispatcher) : Controlle
     }
 
     [HttpPost("{id:guid}/cancel")]
+    [EnableRateLimiting(RateLimitPolicies.V2Write)]
     [ServiceFilter(typeof(IdempotencyFilter))]
     public async Task<ActionResult<Result<MatchRequestDto>>> Cancel(
         Guid id,

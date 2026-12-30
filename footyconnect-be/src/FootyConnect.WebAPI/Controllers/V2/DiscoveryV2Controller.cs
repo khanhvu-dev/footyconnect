@@ -4,8 +4,10 @@ using FootyConnect.Application.Common.Results;
 using FootyConnect.Application.Discovery.DTOs;
 using FootyConnect.Application.Discovery.GetDiscoveryFeed;
 using FootyConnect.WebAPI.Models.V2.Discovery;
+using FootyConnect.WebAPI.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace FootyConnect.WebAPI.Controllers.V2;
@@ -19,6 +21,7 @@ public sealed class DiscoveryV2Controller(Dispatcher dispatcher) : ControllerBas
     private readonly Dispatcher _dispatcher = dispatcher;
 
     [HttpGet("teams")]
+    [EnableRateLimiting(RateLimitPolicies.V2Read)]
     public async Task<ActionResult<Result<PagedResult<DiscoveryTeamDto>>>> GetTeams(
         [FromQuery] GetDiscoveryTeamsRequest request,
         CancellationToken cancellationToken)
