@@ -22,6 +22,7 @@ public static class DatabaseReset
 
     public static async Task ClearAsync(FootyConnectDbContext dbContext, CancellationToken cancellationToken = default)
     {
+        await dbContext.IdempotencyRecords.ExecuteDeleteAsync(cancellationToken);
         await dbContext.Matches.ExecuteDeleteAsync(cancellationToken);
         await dbContext.MatchRequests.ExecuteDeleteAsync(cancellationToken);
         await dbContext.TeamMembers.ExecuteDeleteAsync(cancellationToken);

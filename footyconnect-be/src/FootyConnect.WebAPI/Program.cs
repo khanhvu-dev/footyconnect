@@ -7,6 +7,8 @@ using FootyConnect.Persistence;
 using FootyConnect.WebAPI;
 using FootyConnect.WebAPI.Versioning;
 using FootyConnect.WebAPI.Data;
+using FootyConnect.WebAPI.Filters;
+using FootyConnect.WebAPI.Idempotency;
 using FootyConnect.WebAPI.OptionsSetup;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -45,6 +47,9 @@ services.AddControllers().AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.Converters.Add(new ResultConverterFactory());
 });
+
+services.AddSingleton<IdempotencyLockProvider>();
+services.AddScoped<IdempotencyFilter>();
 
 // Keep the existing v1 document for the version-neutral routes. AV0029 expects all
 // OpenAPI documents to be produced per API version, but v1 has no versioned routes.

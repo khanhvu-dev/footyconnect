@@ -4,6 +4,7 @@ using FootyConnect.Application.Common.Results;
 using FootyConnect.Application.Matches.Cancel;
 using FootyConnect.Application.Matches.DTOs;
 using FootyConnect.Application.Matches.Get;
+using FootyConnect.WebAPI.Filters;
 using FootyConnect.WebAPI.Models.V2.Matches;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -38,6 +39,7 @@ public sealed class MatchesV2Controller(Dispatcher dispatcher) : ControllerBase
     }
 
     [HttpPost("{id:guid}/cancel")]
+    [ServiceFilter(typeof(IdempotencyFilter))]
     public async Task<ActionResult<Result<MatchDto>>> Cancel(
         Guid id,
         [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] CancelMatchRequest? request,

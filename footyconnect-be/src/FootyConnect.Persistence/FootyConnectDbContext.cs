@@ -152,4 +152,5 @@ public class FootyConnectDbContext(DbContextOptions<FootyConnectDbContext> optio
     public DbSet<MatchRequest> MatchRequests { get; set; }
     public DbSet<Match> Matches { get; set; }
     public DbSet<FootballPitch> FootballPitches { get; set; }
+    public DbSet<IdempotencyRecord> IdempotencyRecords { get; set; }
 }

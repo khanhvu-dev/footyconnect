@@ -8,6 +8,7 @@ using FootyConnect.Application.MatchRequests.DTOs;
 using FootyConnect.Application.MatchRequests.Decline;
 using FootyConnect.Application.MatchRequests.Get;
 using FootyConnect.Application.MatchRequests.List;
+using FootyConnect.WebAPI.Filters;
 using FootyConnect.WebAPI.Models.V2.MatchRequests;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -24,6 +25,7 @@ public sealed class MatchRequestsV2Controller(Dispatcher dispatcher) : Controlle
     private readonly Dispatcher _dispatcher = dispatcher;
 
     [HttpPost]
+    [ServiceFilter(typeof(IdempotencyFilter))]
     [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<ActionResult<Result<MatchRequestDto>>> Create(
         [FromBody] CreateMatchRequestRequest request,
@@ -93,6 +95,7 @@ public sealed class MatchRequestsV2Controller(Dispatcher dispatcher) : Controlle
     }
 
     [HttpPost("{id:guid}/accept")]
+    [ServiceFilter(typeof(IdempotencyFilter))]
     public async Task<ActionResult<Result<MatchRequestDto>>> Accept(
         Guid id,
         CancellationToken cancellationToken)
@@ -115,6 +118,7 @@ public sealed class MatchRequestsV2Controller(Dispatcher dispatcher) : Controlle
     }
 
     [HttpPost("{id:guid}/decline")]
+    [ServiceFilter(typeof(IdempotencyFilter))]
     public async Task<ActionResult<Result<MatchRequestDto>>> Decline(
         Guid id,
         CancellationToken cancellationToken)
@@ -137,6 +141,7 @@ public sealed class MatchRequestsV2Controller(Dispatcher dispatcher) : Controlle
     }
 
     [HttpPost("{id:guid}/cancel")]
+    [ServiceFilter(typeof(IdempotencyFilter))]
     public async Task<ActionResult<Result<MatchRequestDto>>> Cancel(
         Guid id,
         CancellationToken cancellationToken)

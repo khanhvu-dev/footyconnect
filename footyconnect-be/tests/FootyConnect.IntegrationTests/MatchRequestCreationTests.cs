@@ -40,7 +40,7 @@ public sealed class MatchRequestCreationTests(SqlServerFixture sqlServerFixture)
         DateTime endUtc = startUtc.AddHours(1);
         using HttpClient client = _factory.CreateClientFor(data.ManagerA.Id);
 
-        HttpResponseMessage response = await client.PostAsJsonAsync(
+        HttpResponseMessage response = await client.PostJsonWithKeyAsync(
             "/api/v2/match-requests",
             new
             {

@@ -1,4 +1,5 @@
-﻿using FootyConnect.Domain.Repositories;
+﻿using FootyConnect.Application.Abstractions;
+using FootyConnect.Domain.Repositories;
 using FootyConnect.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,6 +40,7 @@ public static class PersistenceExtensions
         services.AddScoped<IMatchRequestRepository, MatchRequestRepository>();
         services.AddScoped<IMatchRepository, MatchRepository>();
         services.AddScoped<IDiscoveryRepository, DiscoveryRepository>();
+        services.AddScoped<IIdempotencyStore, IdempotencyStore>();
 
         services.AddScoped(typeof(IUnitOfWork), services =>
         {

@@ -54,9 +54,8 @@ public sealed class MatchRequestDecisionTests(SqlServerFixture sqlServerFixture)
         await SeedAsync(dbContext => dbContext.MatchRequests.AddRange(toAccept, toDecline));
 
         using HttpClient managerBClient = _factory.CreateClientFor(data.ManagerB.Id);
-        HttpResponseMessage acceptResponse = await managerBClient.PostAsync(
-            $"/api/v2/match-requests/{toAccept.Id}/accept",
-            content: null);
+        HttpResponseMessage acceptResponse = await managerBClient.PostWithKeyAsync(
+            $"/api/v2/match-requests/{toAccept.Id}/accept");
         string acceptBody = await acceptResponse.Content.ReadAsStringAsync();
         Assert.True(acceptResponse.StatusCode == HttpStatusCode.OK, acceptBody);
         using JsonDocument acceptDocument = JsonDocument.Parse(acceptBody);
@@ -74,9 +73,8 @@ public sealed class MatchRequestDecisionTests(SqlServerFixture sqlServerFixture)
         Assert.False(acceptLinks.TryGetProperty("decline", out _));
         Assert.False(acceptLinks.TryGetProperty("cancel", out _));
 
-        HttpResponseMessage declineResponse = await managerBClient.PostAsync(
-            $"/api/v2/match-requests/{toDecline.Id}/decline",
-            content: null);
+        HttpResponseMessage declineResponse = await managerBClient.PostWithKeyAsync(
+            $"/api/v2/match-requests/{toDecline.Id}/decline");
         string declineBody = await declineResponse.Content.ReadAsStringAsync();
         Assert.True(declineResponse.StatusCode == HttpStatusCode.OK, declineBody);
         using JsonDocument declineDocument = JsonDocument.Parse(declineBody);
@@ -202,9 +200,8 @@ public sealed class MatchRequestDecisionTests(SqlServerFixture sqlServerFixture)
         await SeedAsync(dbContext => dbContext.MatchRequests.Add(pending));
 
         using HttpClient managerAClient = _factory.CreateClientFor(data.ManagerA.Id);
-        HttpResponseMessage response = await managerAClient.PostAsync(
-            $"/api/v2/match-requests/{pending.Id}/cancel",
-            content: null);
+        HttpResponseMessage response = await managerAClient.PostWithKeyAsync(
+            $"/api/v2/match-requests/{pending.Id}/cancel");
         string body = await response.Content.ReadAsStringAsync();
         Assert.True(response.StatusCode == HttpStatusCode.OK, body);
         using JsonDocument document = JsonDocument.Parse(body);

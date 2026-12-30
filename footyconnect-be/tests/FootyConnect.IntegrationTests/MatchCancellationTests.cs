@@ -67,7 +67,7 @@ public sealed class MatchCancellationTests(SqlServerFixture sqlServerFixture) : 
 
         Guid callerId = cancelByTeamAManager ? data.ManagerA.Id : data.ManagerB.Id;
         using HttpClient client = _factory.CreateClientFor(callerId);
-        HttpResponseMessage response = await client.PostAsJsonAsync(
+        HttpResponseMessage response = await client.PostJsonWithKeyAsync(
             $"/api/v2/matches/{match.Id}/cancel",
             new { reason = "Weather" });
         string body = await response.Content.ReadAsStringAsync();
@@ -158,10 +158,8 @@ public sealed class MatchCancellationTests(SqlServerFixture sqlServerFixture) : 
         });
 
         using HttpClient client = _factory.CreateClientFor(data.ManagerA.Id);
-        using var request = new HttpRequestMessage(
-            HttpMethod.Post,
+        HttpResponseMessage response = await client.PostWithKeyAsync(
             $"/api/v2/matches/{match.Id}/cancel");
-        HttpResponseMessage response = await client.SendAsync(request);
         string body = await response.Content.ReadAsStringAsync();
         Assert.True(response.StatusCode == HttpStatusCode.OK, body);
         using JsonDocument document = JsonDocument.Parse(body);
@@ -224,27 +222,27 @@ public sealed class MatchCancellationTests(SqlServerFixture sqlServerFixture) : 
         using HttpClient managerAClient = _factory.CreateClientFor(data.ManagerA.Id);
         using HttpClient memberClient = _factory.CreateClientFor(data.SquadMemberA1.Id);
 
-        HttpResponseMessage completedResponse = await managerAClient.PostAsJsonAsync(
+        HttpResponseMessage completedResponse = await managerAClient.PostJsonWithKeyAsync(
             $"/api/v2/matches/{completedMatch.Id}/cancel",
             new { reason = "Too late" });
         Assert.Equal(HttpStatusCode.Conflict, completedResponse.StatusCode);
 
-        HttpResponseMessage cancelledResponse = await managerAClient.PostAsJsonAsync(
+        HttpResponseMessage cancelledResponse = await managerAClient.PostJsonWithKeyAsync(
             $"/api/v2/matches/{cancelledMatch.Id}/cancel",
             new { reason = "Again" });
         Assert.Equal(HttpStatusCode.Conflict, cancelledResponse.StatusCode);
 
-        HttpResponseMessage forbiddenResponse = await memberClient.PostAsJsonAsync(
+        HttpResponseMessage forbiddenResponse = await memberClient.PostJsonWithKeyAsync(
             $"/api/v2/matches/{scheduledMatch.Id}/cancel",
             new { reason = "Not allowed" });
         Assert.Equal(HttpStatusCode.Forbidden, forbiddenResponse.StatusCode);
 
-        HttpResponseMessage missingResponse = await managerAClient.PostAsJsonAsync(
+        HttpResponseMessage missingResponse = await managerAClient.PostJsonWithKeyAsync(
             $"/api/v2/matches/{Guid.NewGuid()}/cancel",
             new { reason = "Missing" });
         Assert.Equal(HttpStatusCode.NotFound, missingResponse.StatusCode);
 
-        HttpResponseMessage longReasonResponse = await managerAClient.PostAsJsonAsync(
+        HttpResponseMessage longReasonResponse = await managerAClient.PostJsonWithKeyAsync(
             $"/api/v2/matches/{scheduledMatch.Id}/cancel",
             new { reason = new string('a', 501) });
         Assert.Equal(HttpStatusCode.BadRequest, longReasonResponse.StatusCode);
