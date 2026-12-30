@@ -50,6 +50,13 @@ public class Dispatcher(IServiceProvider provider)
 
     public async Task<Result<T>> DispatchAsync<T>(IQuery<T> query, CancellationToken cancellationToken = default)
     {
+        Error? validationError = await ValidationBehavior.ValidateAsync(_provider, query, cancellationToken);
+
+        if (validationError is not null)
+        {
+            return Result.Failure<T>(validationError);
+        }
+
         Type type = typeof(IQueryHandler<,>);
         Type[] typeArgs = [query.GetType(), typeof(T)];
         Type handlerType = type.MakeGenericType(typeArgs);

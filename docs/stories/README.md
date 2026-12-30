@@ -16,3 +16,4 @@ Each folder is a **story**: one change, with a descriptive name and a short idea
 | [Pitch booking](pitch-booking/) | A person books a football pitch. | Not written yet |
 | [Administration](administration/) | An admin manages the platform. | Not written yet |
 | [Notifications](notifications/) | A person receives notifications and activity updates. | Not written yet |
+| [Technical KPI hardening](technical-kpi-hardening/) | Prove the refactored model under production concerns: raw SQL discovery, compiled and split queries, transactions, patterns, and a versioned, contract-tested v2 API. | [Specification](technical-kpi-hardening/specification.md) · [Plan](technical-kpi-hardening/plan.md) |

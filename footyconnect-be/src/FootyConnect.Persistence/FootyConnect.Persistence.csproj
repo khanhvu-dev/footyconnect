@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\FootyConnect.Application\FootyConnect.Application.csproj" />
     <ProjectReference Include="..\FootyConnect.Domain\FootyConnect.Domain.csproj" />
   </ItemGroup>
 

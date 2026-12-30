@@ -30,6 +30,16 @@ public static class ResultExtensions
         return new OkObjectResult(result);
     }
 
+    public static ActionResult ToCreatedActionResult<T>(this Result<T> result, string uri)
+    {
+        if (!result.IsSuccess)
+        {
+            return MapErrorResponse(result.Error, result);
+        }
+
+        return new CreatedResult(uri, result);
+    }
+
     private static ActionResult MapErrorResponse(Error error, Result result)
     {
         return error.Code switch
@@ -39,6 +49,8 @@ public static class ResultExtensions
             ErrorType.InternalServerError => new ObjectResult(result) { StatusCode = 500 },
             ErrorType.ForbiddenError => new ForbidResult(),
             ErrorType.UnauthorizedError => new UnauthorizedResult(),
+            ErrorType.ConflictError => new ConflictObjectResult(result),
+            ErrorType.TooManyRequestsError => new ObjectResult(result) { StatusCode = 429 },
             _ => new ObjectResult(result) { StatusCode = 500 }
         };
     }

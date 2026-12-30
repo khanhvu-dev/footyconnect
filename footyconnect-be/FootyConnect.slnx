@@ -13,4 +13,8 @@
   <Folder Name="/Presentations/">
     <Project Path="src/FootyConnect.WebAPI/FootyConnect.WebAPI.csproj" Id="7a1c4f0e-8a2b-4d9c-a5e1-2f3b9c1d8a4e" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="tests/FootyConnect.IntegrationTests/FootyConnect.IntegrationTests.csproj" />
+    <Project Path="tests/FootyConnect.UnitTests/FootyConnect.UnitTests.csproj" />
+  </Folder>
 </Solution>

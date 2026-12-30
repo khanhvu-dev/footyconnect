@@ -37,7 +37,7 @@ The new schema is the target model for the KPI work. The old KPI plan's `TimeSlo
 - **Keyed DI / decorator / factory** — apply to password hashing, discovery caching, and match-request creation.
 - **REST patterns** — v2 match-request and match endpoints for HATEOAS, versioning, rate limiting, idempotency keys, and contract tests.
 
-Because availability is deferred, use the match-request/discovery model as the KPI vehicle, not the Matchmaking story. Rewrite `docs/kpi/plan.md` after this schema lands.
+Because availability is deferred, use the match-request/discovery model as the KPI vehicle, not the Matchmaking story. The KPI work is planned in [Technical KPI hardening](../technical-kpi-hardening/plan.md).
 
 ## Done when
 - [ ] The backend builds with the new entities and configurations. (Backend 1-3)
