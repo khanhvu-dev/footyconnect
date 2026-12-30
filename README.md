@@ -1,4 +1,24 @@
-# Development plan review guide
+# FootyConnect
+
+FootyConnect is a web application for organizing amateur football matches. Teams can publish when they want to play, discover suitable opponents, request matches, and coordinate match details with less manual communication.
+
+Core flow:
+
+```text
+Publish availability -> Find opponent -> Request match -> Choose pitch -> Confirm match -> Play
+```
+
+## Project structure
+
+| Path | Description |
+|---|---|
+| `footyconnect-be/` | .NET backend using Clean Architecture with ASP.NET Core Web API, EF Core, and SQL Server |
+| `footyconnect-fe/` | React frontend built with Vite and TypeScript |
+| `docs/` | Product, architecture, and delivery documentation |
+
+The backend is split into `Domain`, `Application`, `CrossCuttingConcerns`, `Infrastructure`, `Persistence`, and `WebAPI` projects. See [docs/architecture.md](docs/architecture.md) for system boundaries, domain model, API routes, and runtime behavior.
+
+## Development plan review guide
 
 Backend-only development plan work. Start with the 5-minute path; use the technical map only if you want to inspect the implementation.
 
