@@ -1,8 +1,11 @@
 using Asp.Versioning;
 using FootyConnect.Application.Common;
 using FootyConnect.Application.Common.Results;
+using FootyConnect.Application.MatchRequests.Accept;
+using FootyConnect.Application.MatchRequests.Cancel;
 using FootyConnect.Application.MatchRequests.Create;
 using FootyConnect.Application.MatchRequests.DTOs;
+using FootyConnect.Application.MatchRequests.Decline;
 using FootyConnect.Application.MatchRequests.Get;
 using FootyConnect.Application.MatchRequests.List;
 using FootyConnect.WebAPI.Models.V2.MatchRequests;
@@ -82,6 +85,84 @@ public sealed class MatchRequestsV2Controller(Dispatcher dispatcher) : Controlle
             return Unauthorized();
         }
 
+        Result<MatchRequestDto> result = await _dispatcher.DispatchAsync(
+            new GetMatchRequestQuery(id, callerId),
+            cancellationToken);
+
+        return result.ToActionResult();
+    }
+
+    [HttpPost("{id:guid}/accept")]
+    public async Task<ActionResult<Result<MatchRequestDto>>> Accept(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetCallerUserId(out Guid callerId))
+        {
+            return Unauthorized();
+        }
+
+        Result result = await _dispatcher.DispatchAsync(
+            new AcceptMatchRequestCommand(id, callerId),
+            cancellationToken);
+
+        if (result.IsFailure)
+        {
+            return result.ToActionResult();
+        }
+
+        return await GetMatchRequestResultAsync(id, callerId, cancellationToken);
+    }
+
+    [HttpPost("{id:guid}/decline")]
+    public async Task<ActionResult<Result<MatchRequestDto>>> Decline(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetCallerUserId(out Guid callerId))
+        {
+            return Unauthorized();
+        }
+
+        Result result = await _dispatcher.DispatchAsync(
+            new DeclineMatchRequestCommand(id, callerId),
+            cancellationToken);
+
+        if (result.IsFailure)
+        {
+            return result.ToActionResult();
+        }
+
+        return await GetMatchRequestResultAsync(id, callerId, cancellationToken);
+    }
+
+    [HttpPost("{id:guid}/cancel")]
+    public async Task<ActionResult<Result<MatchRequestDto>>> Cancel(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetCallerUserId(out Guid callerId))
+        {
+            return Unauthorized();
+        }
+
+        Result result = await _dispatcher.DispatchAsync(
+            new CancelMatchRequestCommand(id, callerId),
+            cancellationToken);
+
+        if (result.IsFailure)
+        {
+            return result.ToActionResult();
+        }
+
+        return await GetMatchRequestResultAsync(id, callerId, cancellationToken);
+    }
+
+    private async Task<ActionResult<Result<MatchRequestDto>>> GetMatchRequestResultAsync(
+        Guid id,
+        Guid callerId,
+        CancellationToken cancellationToken)
+    {
         Result<MatchRequestDto> result = await _dispatcher.DispatchAsync(
             new GetMatchRequestQuery(id, callerId),
             cancellationToken);

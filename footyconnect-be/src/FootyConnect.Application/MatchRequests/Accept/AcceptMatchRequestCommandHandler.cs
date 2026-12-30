@@ -116,6 +116,7 @@ public class AcceptMatchRequestCommandHandler(
                 .Where(candidate =>
                     candidate.Id != requestId
                     && candidate.Status == MatchRequestStatus.Pending
+                    && candidate.ExpiresAtUtc > nowUtc
                     && candidate.ProposedStartUtc < proposedEndUtc
                     && candidate.ProposedEndUtc > proposedStartUtc
                     && (candidate.RequestingTeamId == requestingTeamId

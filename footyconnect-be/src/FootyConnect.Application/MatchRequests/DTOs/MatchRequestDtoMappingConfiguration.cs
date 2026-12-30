@@ -47,6 +47,35 @@ public static class MatchRequestDtoMappingConfiguration
         };
     }
 
+    public static MatchRequestSummaryDto ToSummaryDto(
+        this MatchRequest request,
+        Team requestingTeam,
+        Team opponentTeam)
+    {
+        return new MatchRequestSummaryDto
+        {
+            Id = request.Id,
+            RequestingTeam = new MatchRequestTeamDto
+            {
+                Id = requestingTeam.Id,
+                Name = requestingTeam.Name
+            },
+            OpponentTeam = new MatchRequestTeamDto
+            {
+                Id = opponentTeam.Id,
+                Name = opponentTeam.Name
+            },
+            ProposedStartUtc = request.ProposedStartUtc,
+            ProposedEndUtc = request.ProposedEndUtc,
+            MatchFormat = request.MatchFormat,
+            Message = request.Message,
+            Status = request.Status,
+            ExpiresAtUtc = request.ExpiresAtUtc,
+            RespondedAtUtc = request.RespondedAtUtc,
+            CreatedAtUtc = request.CreatedAtUtc
+        };
+    }
+
     public static MatchRequestDto WithLinks(
         this MatchRequestDto dto,
         IReadOnlyDictionary<string, LinkDto> links)
