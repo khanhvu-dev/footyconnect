@@ -30,6 +30,16 @@ public static class ResultExtensions
         return new OkObjectResult(result);
     }
 
+    public static ActionResult ToCreatedActionResult<T>(this Result<T> result, string uri)
+    {
+        if (!result.IsSuccess)
+        {
+            return MapErrorResponse(result.Error, result);
+        }
+
+        return new CreatedResult(uri, result);
+    }
+
     private static ActionResult MapErrorResponse(Error error, Result result)
     {
         return error.Code switch

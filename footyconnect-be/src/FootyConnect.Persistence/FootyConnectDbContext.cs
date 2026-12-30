@@ -1,5 +1,7 @@
 ﻿using FootyConnect.Domain.Entities;
+using FootyConnect.Domain.Exceptions;
 using FootyConnect.Domain.Repositories;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using System.Data;
@@ -17,7 +19,33 @@ public class FootyConnectDbContext(DbContextOptions<FootyConnectDbContext> optio
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken)
     {
-        return await base.SaveChangesAsync(cancellationToken);
+        try
+        {
+            return await base.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (IsDuplicatePendingMatchRequest(exception))
+        {
+            throw new DuplicatePendingMatchRequestException(
+                "A pending match request for the same teams and start time already exists.",
+                exception);
+        }
+    }
+
+    private static bool IsDuplicatePendingMatchRequest(DbUpdateException exception)
+    {
+        for (Exception? current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is SqlException sqlException
+                && sqlException.Number is 2601 or 2627
+                && sqlException.Message.Contains(
+                    "IX_MatchRequests_RequestingTeamId_OpponentTeamId_ProposedStartUtc",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public async Task BeginTransactionAsync(

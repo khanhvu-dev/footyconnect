@@ -6,6 +6,7 @@ using FootyConnect.Application.Common.Links;
 using FootyConnect.Application.Common.Results;
 using FootyConnect.Application.Discovery.DTOs;
 using FootyConnect.Application.Discovery.GetDiscoveryFeed;
+using FootyConnect.Application.MatchRequests;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FootyConnect.Application;
@@ -16,6 +17,7 @@ public static class ApplicationServicesExtensions
     {
         services.AddScoped<Dispatcher>();
         services.AddSingleton<IResourceLinkBuilder, ResourceLinkBuilder>();
+        services.AddSingleton<IMatchRequestFactory, MatchRequestFactory>();
 
         services.Scan(scan => scan.FromAssemblies(typeof(IQueryHandler<,>).Assembly)
             .AddClasses(classes => classes

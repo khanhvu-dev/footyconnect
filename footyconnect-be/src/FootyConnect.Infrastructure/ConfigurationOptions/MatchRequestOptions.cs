@@ -1,6 +1,8 @@
+using FootyConnect.Application.Abstractions;
+
 namespace FootyConnect.Infrastructure.ConfigurationOptions;
 
-public class MatchRequestOptions
+public class MatchRequestOptions : IMatchRequestSettings
 {
     public const string SectionName = "MatchRequest";
 

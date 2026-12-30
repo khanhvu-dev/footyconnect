@@ -2,6 +2,7 @@ using System.Text.Json;
 using FootyConnect.Application.Common.Links;
 using FootyConnect.Application.Discovery.DTOs;
 using FootyConnect.Application.Discovery.GetDiscoveryFeed;
+using FootyConnect.Application.MatchRequests.List;
 using FootyConnect.Domain.Enums;
 
 namespace FootyConnect.UnitTests;
@@ -85,6 +86,44 @@ public sealed class ResourceLinkBuilderTests
             _builder.BuildDiscoveryCollectionLinks(query, page: 1, pageSize: 20, total: 0);
         Assert.Equal([LinkRelations.Self], emptyPage.Keys);
         Assert.Contains("page=1&pageSize=20", emptyPage[LinkRelations.Self].Href);
+    }
+
+    [Fact]
+    public void MatchRequestCollectionLinks_IncludeSelfAndPagingWithFilters()
+    {
+        var query = new GetMatchRequestsQuery(
+            ManagerAId,
+            MatchRequestDirection.Incoming,
+            MatchRequestStatus.Pending,
+            Page: 2,
+            PageSize: 1);
+
+        IReadOnlyDictionary<string, LinkDto> links =
+            _builder.BuildMatchRequestCollectionLinks(query, page: 2, pageSize: 1, total: 3);
+
+        Assert.Equal(
+            [LinkRelations.Next, LinkRelations.Prev, LinkRelations.Self],
+            links.Keys.OrderBy(key => key, StringComparer.Ordinal));
+        Assert.Contains("direction=Incoming", links[LinkRelations.Self].Href);
+        Assert.Contains("status=Pending", links[LinkRelations.Self].Href);
+        Assert.Contains("page=2&pageSize=1", links[LinkRelations.Self].Href);
+        Assert.Contains("page=3", links[LinkRelations.Next].Href);
+        Assert.Contains("page=1", links[LinkRelations.Prev].Href);
+        Assert.StartsWith("/api/v2/match-requests?", links[LinkRelations.Self].Href);
+        Assert.Equal("GET", links[LinkRelations.Self].Method);
+        AssertRelative(links);
+    }
+
+    [Fact]
+    public void MatchRequestCollectionLinks_OmitPagingOnSingleEmptyPage()
+    {
+        var query = new GetMatchRequestsQuery(ManagerAId);
+
+        IReadOnlyDictionary<string, LinkDto> links =
+            _builder.BuildMatchRequestCollectionLinks(query, page: 1, pageSize: 20, total: 0);
+
+        Assert.Equal([LinkRelations.Self], links.Keys);
+        Assert.Equal("/api/v2/match-requests?page=1&pageSize=20", links[LinkRelations.Self].Href);
     }
 
     [Fact]

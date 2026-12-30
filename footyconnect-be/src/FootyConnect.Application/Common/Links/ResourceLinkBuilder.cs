@@ -1,5 +1,6 @@
 using System.Globalization;
 using FootyConnect.Application.Discovery.GetDiscoveryFeed;
+using FootyConnect.Application.MatchRequests.List;
 using FootyConnect.Domain.Enums;
 
 namespace FootyConnect.Application.Common.Links;
@@ -38,6 +39,31 @@ public sealed class ResourceLinkBuilder : IResourceLinkBuilder
         if (page > 1 && page <= totalPages)
         {
             links[LinkRelations.Prev] = Link(BuildDiscoveryPath(query, page - 1, pageSize), GetMethod);
+        }
+
+        return links;
+    }
+
+    public IReadOnlyDictionary<string, LinkDto> BuildMatchRequestCollectionLinks(
+        GetMatchRequestsQuery query,
+        int page,
+        int pageSize,
+        int total)
+    {
+        var links = new Dictionary<string, LinkDto>
+        {
+            [LinkRelations.Self] = Link(BuildMatchRequestPath(query, page, pageSize), GetMethod)
+        };
+
+        int totalPages = total <= 0 ? 1 : (int)Math.Ceiling(total / (double)pageSize);
+        if (page < totalPages)
+        {
+            links[LinkRelations.Next] = Link(BuildMatchRequestPath(query, page + 1, pageSize), GetMethod);
+        }
+
+        if (page > 1 && page <= totalPages)
+        {
+            links[LinkRelations.Prev] = Link(BuildMatchRequestPath(query, page - 1, pageSize), GetMethod);
         }
 
         return links;
@@ -120,6 +146,18 @@ public sealed class ResourceLinkBuilder : IResourceLinkBuilder
         AddParameter(parameters, "pageSize", pageSize.ToString(CultureInfo.InvariantCulture));
 
         return $"{ApiBase}/discovery/teams?{string.Join("&", parameters)}";
+    }
+
+    private static string BuildMatchRequestPath(GetMatchRequestsQuery query, int page, int pageSize)
+    {
+        var parameters = new List<string>();
+
+        AddParameter(parameters, "direction", query.Direction?.ToString());
+        AddParameter(parameters, "status", query.Status?.ToString());
+        AddParameter(parameters, "page", page.ToString(CultureInfo.InvariantCulture));
+        AddParameter(parameters, "pageSize", pageSize.ToString(CultureInfo.InvariantCulture));
+
+        return $"{ApiBase}/match-requests?{string.Join("&", parameters)}";
     }
 
     private static void AddParameter(List<string> parameters, string name, string? value)

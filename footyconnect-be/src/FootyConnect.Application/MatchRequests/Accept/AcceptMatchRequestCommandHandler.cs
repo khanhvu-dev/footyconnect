@@ -74,7 +74,7 @@ public class AcceptMatchRequestCommandHandler(
         }
 
         DateTime nowUtc = dateTimeProvider.UtcNow;
-        if (nowUtc >= request.ExpiresAtUtc)
+        if (MatchRequestExpiry.IsExpired(request, nowUtc))
         {
             return Result.Failure(new Error(ErrorType.ConflictError, "The match request has expired."));
         }

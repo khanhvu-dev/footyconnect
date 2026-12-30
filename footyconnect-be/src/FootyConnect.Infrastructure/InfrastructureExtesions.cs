@@ -17,6 +17,9 @@ public static class InfrastructureExtesions
         services.AddJwtProvider();
         services.AddPasswordHasher();
         services.AddDiscoveryCache();
+        services.AddOptions<MatchRequestOptions>();
+        services.AddSingleton<IMatchRequestSettings>(provider =>
+            provider.GetRequiredService<IOptions<MatchRequestOptions>>().Value);
 
         return services;
     }
