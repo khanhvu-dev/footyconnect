@@ -109,14 +109,14 @@ Notes:
 
 `FootyConnect.WebAPI/Program.cs` is the composition root.
 
-- Registers controllers, CORS, JSON result converters, and OpenAPI.
-- Registers persistence (`AddPersistence`), infrastructure (`AddInfrastructure`), and application handlers (`AddHandlers`).
+- Registers controllers, CORS, JSON result converters, API versioning, rate limiting, and versioned OpenAPI.
+- Registers persistence (`AddPersistence`), infrastructure (`AddInfrastructure`), application handlers (`AddHandlers`), the scoped idempotency filter, and the keyed discovery cache.
 - Configures JWT bearer authentication.
 - Applies EF Core migrations on startup.
 - Seeds the initial admin user on startup.
-- Runs a hosted service that marks expired match requests.
-- Exposes OpenAPI/Scalar in development.
-- Enforces middleware order: CORS -> authentication -> authorization.
+- Expires pending match requests lazily when they are read, listed, or accepted; there is no hosted expiry service.
+- Exposes OpenAPI/Scalar in development, including `/openapi/v2.json`.
+- Enforces middleware order: CORS -> authentication -> rate limiting -> authorization.
 
 ### HTTP API
 
@@ -133,6 +133,16 @@ Controllers are thin and delegate to the dispatcher. Route groups:
 | Match requests | `/api/match-requests` | `MatchRequestsController` |
 | Matches | `/api/matches` | `MatchesController` |
 | Notifications | `/api/notifications` | `NotificationsController` |
+
+Version 2 route groups:
+
+| Area | Route prefix | Controller |
+|---|---|---|
+| Discovery | `/api/v2/discovery` | `DiscoveryV2Controller` |
+| Match requests | `/api/v2/match-requests` | `MatchRequestsV2Controller` |
+| Matches | `/api/v2/matches` | `MatchesV2Controller` |
+
+The v2 routes are authorized, return relative HATEOAS links, rate-limit reads and writes per signed-in user, and require an `Idempotency-Key` on writes. The v2 OpenAPI contract is committed at `footyconnect-be/tests/FootyConnect.IntegrationTests/Contracts/openapi.v2.json` and checked by `ContractTests`. `UsersController` and `FootballPitchesController` remain version-neutral.
 
 Detailed request and response contracts belong in the story specifications and OpenAPI.
 
@@ -156,6 +166,7 @@ Detailed request and response contracts belong in the story specifications and O
 | `MatchRequest` | RequestingTeamId, OpponentTeamId, ProposedStartUtc, ProposedEndUtc, MatchFormat, Message?, Status, ExpiresAtUtc, RespondedAtUtc?, RespondedByUserId? | Requesting team, opponent team; becomes a match |
 | `Match` | MatchRequestId, TeamAId, TeamBId, StartUtc, EndUtc, MatchFormat, Status, ConfirmedAtUtc?, CancelledAtUtc?, CancelledByUserId? | Origin request; two teams |
 | `FootballPitch` | Name | Exists for the later pitch stories; not linked to match requests yet |
+| `IdempotencyRecord` | UserId, Key, Method, Path, RequestHash, StatusCode, ContentType?, ResponseBody, ExpiresAtUtc | Scoped to the signed-in user and request key; unique `(UserId, Key)` index |
 
 `TimeSlot` is removed. Preferred times are recurring rules, not concrete published slots.
 
@@ -392,10 +403,14 @@ src/
 | Authorization | Role/ownership rules are enforced by backend policies/handlers (admin and team-manager-specific actions). |
 | Validation | FluentValidation via application validation behavior before handler execution. |
 | Error handling | Application returns `Result`/`Result<T>`; API maps failures to HTTP responses. |
-| Persistence | EF Core with SQL Server; migrations applied at startup. |
+| Idempotency | v2 writes require an `Idempotency-Key`; matching repeats replay the stored response with `Idempotent-Replay: true`, conflicting reuse returns `409`, and records expire on read after 24 hours. |
+| Rate limiting | Fixed-window `v2-read` (60/min) and `v2-write` (10/min) policies partitioned by user id, with `429` and `Retry-After` from `RateLimitingOptions`. |
+| API versioning and links | URL-segment versioning with `2.0` as default; v2 responses include relative HATEOAS links derived from role and status. |
+| Discovery cache | Keyed `IDiscoveryCache` decorates the discovery feed handler; write handlers invalidate it. |
+| Persistence | EF Core with SQL Server; retrying execution strategy, single-query default splitting with split match detail, compiled lookups, and migrations applied at startup. |
 | Time handling | Match instants are stored in UTC. Recurring preferred times are local wall-clock values evaluated in one configured application timezone (`Asia/Ho_Chi_Minh` by default). |
-| Configuration | Options bound from configuration (connection strings, CORS, JWT, admin seed settings, application timezone). |
-| API documentation | OpenAPI + Scalar enabled in development. |
+| Configuration | Options bound from configuration (connection strings, CORS, JWT, admin seed settings, discovery cache/paging, match-request expiry, rate limits, idempotency, application timezone). |
+| API documentation | OpenAPI + Scalar enabled in development, with a committed v2 contract snapshot verified by integration tests. |
 
 ## Design Constraints
 
